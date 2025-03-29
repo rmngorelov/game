@@ -22,6 +22,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const INITIAL_ROWS = 1;
     const MAX_ROWS = 4;
     const SHOOT_COOLDOWN = 100;
+    
+    // Starfield Constants
+    const NUM_STARS = 100;
+    const STAR_SIZES = [1, 2, 3];
+    const STAR_SPEEDS = [0.1, 0.2, 0.3];
 
     // Game State
     const gameState = {
@@ -34,7 +39,8 @@ document.addEventListener('DOMContentLoaded', () => {
         isGameOver: false,
         moveEnemiesInterval: null,
         difficultyLevel: 1,
-        keys: {}
+        keys: {},
+        stars: []
     };
 
     // Difficulty Settings
@@ -118,6 +124,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // Position player
         updatePlayerPosition();
 
+        // Initialize starfield
+        createStarfield();
+
         // Initialize enemies
         initializeEnemies(gameState.currentRows);
 
@@ -126,6 +135,43 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Start game loop
         requestAnimationFrame(gameLoop);
+    }
+    
+    function createStarfield() {
+        // Clear any existing stars
+        gameState.stars.forEach(star => star.element.remove());
+        gameState.stars = [];
+        
+        // Create stars
+        for (let i = 0; i < NUM_STARS; i++) {
+            // Random properties
+            const sizeIndex = Math.floor(Math.random() * STAR_SIZES.length);
+            const size = STAR_SIZES[sizeIndex];
+            const speed = STAR_SPEEDS[sizeIndex];
+            const x = Math.random() * gameState.width;
+            const y = Math.random() * gameState.height;
+            const opacity = Math.random() * 0.5 + 0.5;
+            
+            // Create star element
+            const starElement = document.createElement('div');
+            starElement.classList.add('star');
+            starElement.style.width = size + 'px';
+            starElement.style.height = size + 'px';
+            starElement.style.left = x + 'px';
+            starElement.style.top = y + 'px';
+            starElement.style.opacity = opacity;
+            
+            // Add star to game
+            game.appendChild(starElement);
+            
+            // Add star to state
+            gameState.stars.push({
+                element: starElement,
+                x: x,
+                y: y,
+                speed: speed
+            });
+        }
     }
 
     function initializeEnemies(rows) {
@@ -173,8 +219,26 @@ document.addEventListener('DOMContentLoaded', () => {
         
         handlePlayerMovement();
         handleShooting();
+        updateStarfield();
         
         requestAnimationFrame(gameLoop);
+    }
+    
+    function updateStarfield() {
+        gameState.stars.forEach(star => {
+            // Move star down for parallax effect
+            star.y += star.speed;
+            
+            // Reset star position if it goes off-screen
+            if (star.y > gameState.height) {
+                star.y = 0;
+                star.x = Math.random() * gameState.width;
+            }
+            
+            // Update star position
+            star.element.style.top = star.y + 'px';
+            star.element.style.left = star.x + 'px';
+        });
     }
     
     function handlePlayerMovement() {

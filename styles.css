@@ -7,6 +7,13 @@ body {
     font-family: Arial, sans-serif;
 }
 
+.star {
+    position: absolute;
+    background-color: white;
+    border-radius: 50%;
+    z-index: 0;
+}
+
 #difficulty-screen, #game-over {
     position: absolute;
     top: 0;
