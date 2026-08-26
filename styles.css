@@ -5,6 +5,12 @@ body {
     background: black;
     color: white;
     font-family: Arial, sans-serif;
+    touch-action: none;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .star {
@@ -33,6 +39,7 @@ body {
     position: relative;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
 }
 
 #game {
@@ -43,7 +50,39 @@ body {
     height: 100%;
     background: black;
     overflow: hidden;
+    touch-action: none;
     z-index: 1;
+}
+
+#fire-button {
+    display: none;
+    position: absolute;
+    right: max(20px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
+    width: 80px;
+    height: 80px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 255, 255, 0.6);
+    background: rgba(255, 0, 0, 0.35);
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    touch-action: none;
+    z-index: 20;
+}
+
+#fire-button:active {
+    background: rgba(255, 0, 0, 0.6);
+}
+
+/* Show on-screen fire button only for touch-primary devices */
+@media (hover: none) and (pointer: coarse) {
+    #fire-button {
+        display: block;
+    }
 }
 
 #player {
@@ -96,4 +135,30 @@ button.selected {
 #game-over h1 {
     font-size: 48px;
     color: white;
+}
+
+@media (max-width: 480px) {
+    #difficulty-screen h1 {
+        font-size: 28px;
+        text-align: center;
+        padding: 0 20px;
+    }
+
+    #difficulty-screen p {
+        text-align: center;
+        padding: 0 20px;
+        font-size: 14px;
+    }
+
+    button {
+        padding: 14px 22px;
+        margin: 8px;
+        font-size: 20px;
+    }
+
+    #game-over h1 {
+        font-size: 32px;
+        text-align: center;
+        padding: 0 20px;
+    }
 }
