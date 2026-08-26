@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const player = document.getElementById('player');
     const shootSound = document.getElementById('shoot-sound');
     const explosionSound = document.getElementById('explosion-sound');
+    const fireButton = document.getElementById('fire-button');
 
     // Game Constants
     const PLAYER_SPEED = 10;
@@ -40,6 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
         moveEnemiesInterval: null,
         difficultyLevel: 1,
         keys: {},
+        firing: false,
         stars: []
     };
 
@@ -66,6 +68,17 @@ document.addEventListener('DOMContentLoaded', () => {
     // Keyboard Input Events
     document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('keyup', handleKeyUp);
+
+    // Touch Input Events (drag to move, fire button to shoot)
+    game.addEventListener('touchstart', handleTouchMove, { passive: false });
+    game.addEventListener('touchmove', handleTouchMove, { passive: false });
+
+    fireButton.addEventListener('touchstart', handleFireStart, { passive: false });
+    fireButton.addEventListener('touchend', handleFireEnd);
+    fireButton.addEventListener('touchcancel', handleFireEnd);
+
+    // Keep game dimensions correct across orientation changes / resizes
+    window.addEventListener('resize', handleResize);
 
     // ====================================
     // Game Functions
@@ -95,6 +108,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function handleKeyUp(e) {
         gameState.keys[e.key] = false;
+    }
+
+    function handleTouchMove(e) {
+        e.preventDefault();
+
+        const touch = e.touches[0];
+        if (!touch) return;
+
+        // Move player directly under the touch point
+        const gameRect = game.getBoundingClientRect();
+        const targetX = touch.clientX - gameRect.left - player.offsetWidth / 2;
+        gameState.playerX = Math.max(0, Math.min(targetX, gameState.width - player.offsetWidth));
+        updatePlayerPosition();
+    }
+
+    function handleFireStart(e) {
+        e.preventDefault();
+        gameState.firing = true;
+    }
+
+    function handleFireEnd(e) {
+        e.preventDefault();
+        gameState.firing = false;
+    }
+
+    function handleResize() {
+        if (gameScreen.style.display === 'none') return;
+
+        // Recalculate dimensions so enemy bounds and player clamping stay correct
+        const gameRect = game.getBoundingClientRect();
+        gameState.width = gameRect.width;
+        gameState.height = gameRect.height;
+        gameState.playerX = Math.max(0, Math.min(gameState.playerX, gameState.width - player.offsetWidth));
+        updatePlayerPosition();
     }
 
     function setDifficulty(index) {
@@ -257,7 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     function handleShooting() {
-        if (gameState.keys[' '] && !gameState.keys.shooting) {
+        if ((gameState.keys[' '] || gameState.firing) && !gameState.keys.shooting) {
             shoot();
         }
     }
