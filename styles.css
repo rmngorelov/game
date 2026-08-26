@@ -20,7 +20,7 @@ body {
     z-index: 0;
 }
 
-#difficulty-screen, #game-over {
+#difficulty-screen, #game-over, #pause-screen {
     position: absolute;
     top: 0;
     left: 0;
@@ -33,6 +33,16 @@ body {
     background: rgba(0, 0, 0, 0.8);
     color: white;
     z-index: 10;
+}
+
+/* Pause must sit above the HUD and fire button, which stay visible underneath */
+#pause-screen {
+    z-index: 30;
+}
+
+#difficulty-high-score {
+    font-size: 14px;
+    color: #aaa;
 }
 
 #game-screen {
@@ -52,6 +62,70 @@ body {
     overflow: hidden;
     touch-action: none;
     z-index: 1;
+}
+
+#hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+    font-size: 16px;
+    z-index: 18;
+    pointer-events: none;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+#hud-left, #hud-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    pointer-events: auto;
+}
+
+#lives-display {
+    color: #ff5555;
+    letter-spacing: 2px;
+}
+
+#shield-display {
+    color: #55aaff;
+    letter-spacing: 2px;
+}
+
+#pause-button, #mute-button {
+    padding: 6px 10px;
+    margin: 0;
+    font-size: 16px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: white;
+    border-radius: 6px;
+}
+
+#boss-health-bar {
+    position: absolute;
+    top: max(50px, calc(env(safe-area-inset-top) + 46px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(300px, 70%);
+    height: 10px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 5px;
+    overflow: hidden;
+    z-index: 18;
+}
+
+#boss-health-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #ff3355, #ff8855);
+    transition: width 0.15s ease-out;
 }
 
 #fire-button {
@@ -102,8 +176,97 @@ body {
     background: red;
 }
 
+.enemy-bullet {
+    position: absolute;
+    width: 4px;
+    height: 10px;
+    background: #55ff88;
+}
+
 .enemy {
     position: absolute;
+}
+
+.enemy-boss {
+    filter: drop-shadow(0 0 8px rgba(255, 80, 80, 0.8));
+}
+
+.power-up {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    color: black;
+    z-index: 5;
+    animation: power-up-pulse 0.6s ease-in-out infinite alternate;
+}
+
+.power-up-rapid {
+    background: #ffdd55;
+}
+
+.power-up-spread {
+    background: #55ddff;
+}
+
+.power-up-shield {
+    background: #55ff88;
+}
+
+@keyframes power-up-pulse {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.15);
+    }
+}
+
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: orange;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: particle-burst 0.4s ease-out forwards;
+    z-index: 5;
+}
+
+@keyframes particle-burst {
+    to {
+        transform: translate(var(--dx), var(--dy));
+        opacity: 0;
+    }
+}
+
+.toast {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, -10px);
+    background: rgba(0, 0, 0, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 20px;
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 25;
+    pointer-events: none;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.toast.visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
 }
 
 button {
@@ -132,9 +295,33 @@ button.selected {
     z-index: 10;
 }
 
-#game-over h1 {
+#game-over h1, #pause-screen h1 {
     font-size: 48px;
     color: white;
+}
+
+#final-score {
+    font-size: 20px;
+    margin: 4px 0;
+}
+
+#new-high-score-badge {
+    color: gold;
+    font-weight: bold;
+    font-size: 18px;
+    margin: 4px 0;
+}
+
+#top-scores {
+    margin: 10px 0;
+    font-size: 16px;
+    text-align: center;
+}
+
+#top-scores ol {
+    padding: 0;
+    list-style-position: inside;
+    margin: 4px 0;
 }
 
 @media (max-width: 480px) {
@@ -156,9 +343,17 @@ button.selected {
         font-size: 20px;
     }
 
-    #game-over h1 {
+    #game-over h1, #pause-screen h1 {
         font-size: 32px;
         text-align: center;
         padding: 0 20px;
+    }
+
+    #hud {
+        font-size: 13px;
+    }
+
+    #hud-left, #hud-right {
+        gap: 8px;
     }
 }

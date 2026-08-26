@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="ship.png">
     <title>Space Invaders</title>
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -13,16 +16,44 @@
         <button id="medium">Medium</button>
         <button id="hard">Hard</button>
         <p>Press Space or Enter to start (or tap a difficulty)</p>
+        <p id="difficulty-high-score"></p>
     </div>
     <div id="game-screen" style="display:none;">
+        <div id="hud" style="display:none;">
+            <div id="hud-left">
+                <span id="score-display">Score: 0</span>
+                <span id="wave-display">Wave: 1</span>
+                <span id="shield-display" style="display:none;"></span>
+            </div>
+            <div id="hud-right">
+                <span id="lives-display"></span>
+                <span id="high-score-display">Best: 0</span>
+                <button id="mute-button" aria-label="Mute">🔊</button>
+                <button id="pause-button" aria-label="Pause">❚❚</button>
+            </div>
+        </div>
+        <div id="boss-health-bar" style="display:none;">
+            <div id="boss-health-fill"></div>
+        </div>
         <div id="game">
             <div id="player"></div>
         </div>
         <button id="fire-button" aria-label="Fire">FIRE</button>
     </div>
+    <div id="pause-screen" style="display:none;">
+        <div class="overlay">
+            <h1>Paused</h1>
+            <button id="resume-button">Resume</button>
+        </div>
+    </div>
     <div id="game-over" style="display:none;">
         <div class="overlay">
-            <h1>Give Roman a raise!</h1>
+            <h1>Game Over</h1>
+            <p id="final-score"></p>
+            <p id="new-high-score-badge" style="display:none;">New High Score!</p>
+            <div id="top-scores"></div>
+            <button id="retry-button">Play Again</button>
+            <button id="menu-button">Main Menu</button>
         </div>
     </div>
     <audio id="shoot-sound" src="shoot.mp3"></audio>
