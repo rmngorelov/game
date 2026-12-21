@@ -3,61 +3,91 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#141a4f">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="ship.png">
     <title>Space Invaders</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div id="difficulty-screen">
-        <h1>Select Difficulty</h1>
-        <button id="normal" class="selected">Normal</button>
-        <button id="medium">Medium</button>
-        <button id="hard">Hard</button>
-        <p>Press Space or Enter to start (or tap a difficulty)</p>
-        <p id="difficulty-high-score"></p>
+    <div id="difficulty-screen" class="screen">
+        <div class="screen-content">
+            <h1>Space Invaders</h1>
+            <p id="pal-speech" aria-live="polite"></p>
+            <div id="pal-shelf" role="group" aria-label="Alien friends"></div>
+
+            <h2>Pick your ship</h2>
+            <div id="ship-picker" role="group" aria-label="Ships"></div>
+
+            <h2>Tap to play</h2>
+            <div id="difficulty-buttons" class="button-row">
+                <button id="easy" class="big-button"><span class="button-title">Easy</span><span class="button-note">Bubbles blow by themselves</span></button>
+                <button id="medium" class="big-button"><span class="button-title">Medium</span><span class="button-note">Watch out for goo!</span></button>
+                <button id="hard" class="big-button"><span class="button-title">Hard</span><span class="button-note">Fast aliens, lots of goo!</span></button>
+            </div>
+            <p class="keyboard-tip">Arrow keys choose, Space starts</p>
+            <p id="difficulty-high-score"></p>
+        </div>
     </div>
-    <div id="game-screen" style="display:none;">
-        <div id="hud" style="display:none;">
+
+    <div id="game-screen" hidden>
+        <div id="hud">
             <div id="hud-left">
-                <span id="score-display">Score: 0</span>
-                <span id="wave-display">Wave: 1</span>
-                <span id="shield-display" style="display:none;"></span>
+                <div id="lives-display" role="img"></div>
+                <div id="hud-numbers">
+                    <span id="score-display"></span>
+                    <span id="wave-display"></span>
+                    <span id="high-score-display"></span>
+                </div>
             </div>
             <div id="hud-right">
-                <span id="lives-display"></span>
-                <span id="high-score-display">Best: 0</span>
-                <button id="mute-button" aria-label="Mute">🔊</button>
-                <button id="pause-button" aria-label="Pause">❚❚</button>
+                <button id="mute-button" class="round-button"></button>
+                <button id="pause-button" class="round-button" aria-label="Pause"></button>
             </div>
         </div>
-        <div id="boss-health-bar" style="display:none;">
+        <div id="boss-health-bar" hidden>
             <div id="boss-health-fill"></div>
         </div>
         <div id="game">
-            <div id="player"></div>
+            <div id="ground"></div>
+            <div id="player">
+                <div id="ship-art"></div>
+                <div id="ship-shield"></div>
+            </div>
         </div>
-        <button id="fire-button" aria-label="Fire">FIRE</button>
+        <p id="hint" aria-live="polite" hidden></p>
+        <button id="rainbow-button" aria-label="Rainbow power">
+            <span id="rainbow-icon"></span>
+        </button>
     </div>
-    <div id="pause-screen" style="display:none;">
-        <div class="overlay">
+
+    <div id="pause-screen" class="screen" hidden>
+        <div class="screen-content">
             <h1>Paused</h1>
-            <button id="resume-button">Resume</button>
+            <div class="button-row">
+                <button id="resume-button" class="big-button">Keep playing</button>
+                <button id="quit-button" class="big-button quiet">Main menu</button>
+            </div>
         </div>
     </div>
-    <div id="game-over" style="display:none;">
-        <div class="overlay">
-            <h1>Game Over</h1>
+
+    <div id="game-over" class="screen" hidden>
+        <div class="screen-content">
+            <h1>Great flying!</h1>
+            <div id="earned-stars" role="img"></div>
             <p id="final-score"></p>
-            <p id="new-high-score-badge" style="display:none;">New High Score!</p>
+            <p id="new-high-score-badge" hidden>New high score!</p>
+            <div id="new-friends" hidden></div>
+            <div class="button-row">
+                <button id="retry-button" class="big-button">Play again</button>
+                <button id="menu-button" class="big-button quiet">Main menu</button>
+            </div>
             <div id="top-scores"></div>
-            <button id="retry-button">Play Again</button>
-            <button id="menu-button">Main Menu</button>
         </div>
     </div>
-    <audio id="shoot-sound" src="shoot.mp3"></audio>
-    <audio id="explosion-sound" src="explosion.mp3"></audio>
+
+    <script src="art.js"></script>
+    <script src="sounds.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
