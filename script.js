@@ -1,258 +1,278 @@
 document.addEventListener('DOMContentLoaded', () => {
     // DOM Elements
-    const difficultyScreen = document.getElementById('difficulty-screen');
-    const difficultyHighScore = document.getElementById('difficulty-high-score');
-    const palShelf = document.getElementById('pal-shelf');
-    const palSpeech = document.getElementById('pal-speech');
-    const shipPicker = document.getElementById('ship-picker');
-    const gameScreen = document.getElementById('game-screen');
-    const gameOverScreen = document.getElementById('game-over');
-    const pauseScreen = document.getElementById('pause-screen');
     const game = document.getElementById('game');
-    const player = document.getElementById('player');
-    const shipArt = document.getElementById('ship-art');
-    const scoreDisplay = document.getElementById('score-display');
-    const waveDisplay = document.getElementById('wave-display');
-    const livesDisplay = document.getElementById('lives-display');
-    const highScoreDisplay = document.getElementById('high-score-display');
-    const hint = document.getElementById('hint');
-    const rainbowButton = document.getElementById('rainbow-button');
-    const rainbowIcon = document.getElementById('rainbow-icon');
+    const canvas = document.getElementById('stage');
+    const hud = document.getElementById('hud');
+    const hearts = document.getElementById('hearts');
+    const hudCrystalIcon = document.getElementById('hud-crystal-icon');
+    const hudCrystalCount = document.getElementById('hud-crystal-count');
+    const scoreDisplay = document.getElementById('score');
+    const combo = document.getElementById('combo');
+    const comboLabel = document.getElementById('combo-label');
+    const comboFill = document.getElementById('combo-fill');
+    const waveLabel = document.getElementById('wave-label');
     const pauseButton = document.getElementById('pause-button');
-    const muteButton = document.getElementById('mute-button');
+    const bossBar = document.getElementById('boss-bar');
+    const bossName = document.getElementById('boss-name');
+    const bossFill = document.getElementById('boss-fill');
+    const banner = document.getElementById('banner');
+    const bannerTitle = document.getElementById('banner-title');
+    const bannerNote = document.getElementById('banner-note');
+    const hint = document.getElementById('hint');
+    const dashButton = document.getElementById('dash-button');
+    const beamButton = document.getElementById('beam-button');
+    const rankBadge = document.getElementById('rank-badge');
+    const crystalCount = document.getElementById('crystal-count');
+    const previousShipButton = document.getElementById('previous-ship');
+    const nextShipButton = document.getElementById('next-ship');
+    const shipArt = document.getElementById('ship-art');
+    const shipName = document.getElementById('ship-name');
+    const shipPerk = document.getElementById('ship-perk');
+    const buyShipButton = document.getElementById('buy-ship');
+    const laserPicker = document.getElementById('laser-picker');
+    const levelPicker = document.getElementById('level-picker');
+    const levelNote = document.getElementById('level-note');
+    const playButton = document.getElementById('play-button');
+    const dailyButton = document.getElementById('daily-button');
+    const dailyNote = document.getElementById('daily-note');
+    const rankCard = document.getElementById('rank-card');
+    const missionList = document.getElementById('mission-list');
+    const alienList = document.getElementById('alien-list');
+    const scoreList = document.getElementById('score-list');
+    const dailyScore = document.getElementById('daily-score');
+    const upgradeCards = document.getElementById('upgrade-cards');
+    const loadout = document.getElementById('loadout');
+    const controlsNote = document.getElementById('controls-note');
     const resumeButton = document.getElementById('resume-button');
     const quitButton = document.getElementById('quit-button');
+    const endTitle = document.getElementById('end-title');
+    const endCause = document.getElementById('end-cause');
+    const endScore = document.getElementById('end-score');
+    const endStats = document.getElementById('end-stats');
+    const endProgress = document.getElementById('end-progress');
+    const initialsEntry = document.getElementById('initials-entry');
+    const initialsPlace = document.getElementById('initials-place');
+    const initials = document.getElementById('initials');
     const retryButton = document.getElementById('retry-button');
+    const shareButton = document.getElementById('share-button');
     const menuButton = document.getElementById('menu-button');
-    const earnedStars = document.getElementById('earned-stars');
-    const finalScoreText = document.getElementById('final-score');
-    const newHighScoreBadge = document.getElementById('new-high-score-badge');
-    const newFriends = document.getElementById('new-friends');
-    const topScoresContainer = document.getElementById('top-scores');
-    const bossHealthBar = document.getElementById('boss-health-bar');
-    const bossHealthFill = document.getElementById('boss-health-fill');
-
-    // Loop Constants (speeds are pixels per second, times are seconds)
-    const MAX_STEP = 0.05;
-
-    // Player Constants
-    const PLAYER_MIN_SPEED = 300;
-    const PLAYER_MAX_SPEED = 620;
-    const PLAYER_FOLLOW_RATE = 16;
-    const PLAYER_MAX_TILT = 14;
-    const SAFE_TIME_AFTER_HIT = 2;
-
-    // Bubble Constants
-    const BUBBLE_SIZE = 20;
-    const BUBBLE_SPEED = 620;
-    const BUBBLE_COOLDOWN = 0.2;
-    const RAPID_BUBBLE_COOLDOWN = 0.09;
-    const AUTO_BUBBLE_COOLDOWN = 0.42;
-    const SPREAD_BUBBLE_DRIFT = 130;
-
-    // Alien Constants
-    const ENEMY_MIN_SIZE = 38;
-    const ENEMY_MAX_SIZE = 62;
-    const ENEMY_COLUMNS = 6;
-    const ENEMY_GAP_RATIO = 0.25;
-    const ENEMY_TOP = 84;
-    const ENEMY_MIN_SPEED = 45;
-    const ENEMY_MAX_SPEED = 125;
-    const ENEMY_DROP_SPEED = 90;
-    const FORMATION_MAX_WIDTH_RATIO = 0.8;
-    const FORMATION_MAX_HEIGHT_RATIO = 0.62;
-    const MAX_ROWS = 4;
-    const WAVE_SPEED_UP = 0.05;
-    const MAX_WAVE_SPEED_UP = 0.5;
-    const WAVE_BREAK = 1.6;
-    const BLINK_INTERVAL = 0.5;
-
-    // Goo Constants (what the aliens throw)
-    const GOO_SIZE = 18;
-    const FIRST_WAVE_GOO_DELAY = 5;
-    const GOO_DELAY = 1.5;
-
-    // Lives & Scoring Constants
-    const SCORE_PER_HIT = 10;
-    const SCORE_PER_KILL = 50;
-    const SCORE_PER_STAR = 25;
-    const STAR_WAVES = [1, 3, 5];
-
-    // Combo Constants
-    const COMBO_WINDOW = 1.3;
-    const COMBO_CHEERS = { 3: 'Nice!', 5: 'Wow!', 8: 'Super!', 12: 'Amazing!', 18: 'Space hero!' };
-
-    // Pick-Up Constants (stars and power-ups that fall from aliens)
-    const PICKUP_SIZE = 38;
-    const PICKUP_FALL_SPEED = 150;
-    const PICKUP_REACH = 14;
-    const STAR_DROP_CHANCE = 0.4;
-    const POWERUP_DROP_CHANCE = 0.18;
-    const POWERUP_DURATION = 9;
-    const POWERUP_TYPES = ['rapid', 'spread', 'shield'];
-    const POWERUP_NAMES = { rapid: 'Speedy bubbles!', spread: 'Triple bubbles!', shield: 'Bubble shield!', heart: 'Extra heart!' };
-    const MAX_SHIELD_HITS = 3;
-
-    // Rainbow Constants
-    const RAINBOW_FULL = 12;
-    const RAINBOW_SPEED = 900;
-    const RAINBOW_BOSS_HITS = 6;
-
-    // Boss Wave Constants
-    const BOSS_WAVE_INTERVAL = 5;
-    const BOSS_MAX_SIZE = 150;
-    const BOSS_SCORE_MULTIPLIER = 20;
-    const BOSS_STARS = 8;
-
-    // Persistence Keys
-    const HIGH_SCORE_KEY = 'spaceInvadersHighScore';
-    const TOP_SCORES_KEY = 'spaceInvadersTopScores';
-    const MUTE_KEY = 'spaceInvadersMuted';
-    const SHIP_KEY = 'spaceInvadersShip';
-    const LEVEL_KEY = 'spaceInvadersLevel';
-    const PALS_KEY = 'spaceInvadersPals';
-    const MAX_TOP_SCORES = 5;
-
-    // Starfield Constants
-    const NUM_STARS = 60;
-    const STAR_SIZES = [2, 3, 4];
-    const STAR_SPEEDS = [6, 12, 18];
-
-    // End Screen Constants
-    const END_SCREEN_SETTLE_TIME = 900;
-
-    const { pals, ships, icons } = SPACE_ART;
-    const boss = pals.find(pal => pal.isBoss);
-    const wavePals = pals.filter(pal => !pal.isBoss);
-    const sounds = createSoundBox();
-    const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-
-    // Difficulty Settings
-    //   landingTime: seconds an untouched formation needs to reach the ground
-    //   gooInterval: seconds between goo throws (0 means nobody throws goo)
-    const difficulties = [
-        { id: 'easy', hearts: 5, hits: 1, bossHits: 10, landingTime: 80, gooInterval: 0, gooSpeed: 0, autoBubbles: true },
-        { id: 'medium', hearts: 4, hits: 2, bossHits: 18, landingTime: 65, gooInterval: 3, gooSpeed: 170, autoBubbles: false },
-        { id: 'hard', hearts: 3, hits: 3, bossHits: 32, landingTime: 48, gooInterval: 1.4, gooSpeed: 260, autoBubbles: false }
-    ];
-
-    // Game State
-    const gameState = {
-        screen: 'menu',
-        isPaused: false,
-        isMuted: false,
-        level: difficulties[0],
-        clock: 0,
-        lastFrameAt: null,
-        animationFrameId: null,
-
-        width: 0,
-        height: 0,
-        playerX: 0,
-        playerY: 0,
-        playerSize: 0,
-        targetX: null,
-        safeUntil: 0,
-
-        keys: {},
-        steeringPointerId: null,
-        pointerFiring: false,
-        lastBubbleAt: 0,
-
-        enemies: [],
-        enemyDirection: 1,
-        descentRate: 0,
-        pendingDrop: 0,
-        nextWaveAt: null,
-        nextBlinkAt: 0,
-        nextGooAt: 0,
-        lookX: 0,
-
-        bullets: [],
-        goo: [],
-        pickUps: [],
-        stars: [],
-        activePowerUp: null,
-        shieldHits: 0,
-        rainbowCharge: 0,
-        rainbow: null,
-
-        score: 0,
-        highScore: 0,
-        lives: 0,
-        wave: 1,
-        helped: 0,
-        combo: 0,
-        lastPopAt: 0,
-        metPals: [],
-        newPals: [],
-        endedAt: 0
+    const toasts = document.getElementById('toasts');
+    const musicButtons = document.querySelectorAll('.music-button');
+    const soundButtons = document.querySelectorAll('.sound-button');
+    const screens = {
+        menu: document.getElementById('menu-screen'),
+        missions: document.getElementById('missions-screen'),
+        aliens: document.getElementById('aliens-screen'),
+        scores: document.getElementById('scores-screen'),
+        upgrade: document.getElementById('upgrade-screen'),
+        paused: document.getElementById('pause-screen'),
+        end: document.getElementById('end-screen')
     };
-    let selectedDifficultyIndex = 0;
-    let selectedShipIndex = 0;
+
+    const {
+        difficulties, ships, lasers, aliens, bosses, twists, missions, ranks, MISSIONS_PER_RANK, DAILY_LEVEL
+    } = GAME_RULES;
+
+    // Loop Constants (times are seconds)
+    const MAX_STEP = 0.05;
+    const SLOW_FRAME = 0.036;
+
+    // Control Constants
+    const MOUSE_SPEED = 580;
+    const TOUCH_SPEED = 950;
+    const TOUCH_GAIN = 1.25;
+    const TAP_TIME = 200;
+    const TAP_DISTANCE = 10;
+    const LEFT_KEYS = ['ArrowLeft', 'KeyA'];
+    const RIGHT_KEYS = ['ArrowRight', 'KeyD'];
+    const BEAM_KEYS = ['ArrowUp', 'KeyW', 'Enter', 'NumpadEnter'];
+    const PRESS_KEYS = ['Space', 'Enter', 'NumpadEnter'];
+    const TRAVEL_TO_LEARN = 90;
+
+    // Screen Constants (times are milliseconds)
+    const CARD_SETTLE_TIME = 450;
+    const END_SETTLE_TIME = 900;
+    const TOAST_TIME = 2800;
+    const CONFIRM_TIME = 3500;
+    const RUN_SCREENS = ['playing', 'upgrade', 'paused'];
+    const LIST_SCREENS = ['missions', 'aliens', 'scores'];
+    const SCROLL_STEP = 60;
+    const READY_FOR_MORE = 10;
+    const LONG_SCORE = 1000000;
+    const ALIEN_FILES = ['blip', 'zuzu', 'ollie', 'momo', 'dot', 'ufo'];
+    const RAISE_MESSAGE = 'Give Roman a raise!';
+
+    const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    const save = createSaveFile();
+    const sounds = createSoundBox();
+    const stage = createStage(canvas);
+    const battle = createBattle(stage, sounds, {
+        onWaveStart: handleWaveStart,
+        onWaveClear: handleWaveClear,
+        onChooseUpgrade: openUpgrades,
+        onGameOver: finishRun,
+        onKill: handleKill,
+        onStat: trackStat,
+        onCombo: multiplier => trackBest('multiplier', multiplier),
+        onBeamReady: () => restartAnimation(beamButton, 'is-pulsing'),
+        onHurt: handleHurt
+    });
+
+    const state = {
+        screen: 'menu',
+        shownAt: 0,
+        shipIndex: 0,
+        daily: null,
+        stats: {},
+        cards: [],
+        cardIndex: -1,
+        scoreEntry: null,
+        letterIndex: 0,
+        laserToConfirm: null,
+        keys: new Set(),
+        touch: null,
+        learned: { steer: 0, dash: false, beam: false }
+    };
+    const shown = {};
+    const waitingToasts = [];
+    let lastFrameAt = 0;
+    let usualFrameTime = 0;
 
     // ====================================
     // Startup
     // ====================================
 
-    gameState.highScore = loadHighScore();
-    gameState.metPals = loadMetPals();
-    pauseButton.innerHTML = icons.pause;
-    rainbowIcon.innerHTML = icons.rainbow;
-    setMuted(safeGetItem(MUTE_KEY) === '1');
-    buildShipPicker();
-    setShip(findSavedIndex(ships, SHIP_KEY));
-    setDifficulty(findSavedIndex(difficulties, LEVEL_KEY));
-    showDifficultyScreen();
+    drawStaticIcons();
+    setSound(save.data.isMuted);
+    setMusic(save.data.isMusicOn);
+    state.shipIndex = ships.findIndex(ship => ship.id === save.data.ship);
+    controlsNote.textContent = hasMouse
+        ? 'Mouse or \u2190 \u2192 to steer. Click or Space to dash. \u2191 fires the Mega Beam.'
+        : 'Drag to steer. Tap anywhere to dash. Fire the Mega Beam when it is full.';
+    shareButton.hidden = !navigator.share && !navigator.clipboard;
+    document.fonts.load('16px Arcade').catch(() => console.log('Could not load the arcade font'));
+    measureGame();
+    showMenu();
     registerServiceWorker();
+    requestAnimationFrame(gameLoop);
 
     // ====================================
     // Event Listeners
     // ====================================
 
-    // Difficulty Selection Click Events
-    difficulties.forEach((difficulty, index) => {
-        document.getElementById(difficulty.id).addEventListener('click', () => {
-            setDifficulty(index);
-            startGame();
-        });
-    });
-
     // Keyboard Input Events
-    document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('keyup', handleKeyUp);
+    document.addEventListener('keydown', (e) => handleKeyDown(e));
+    document.addEventListener('keyup', (e) => state.keys.delete(e.code));
 
-    // Touch and Mouse Input Events (slide to fly, hold to blow bubbles)
-    game.addEventListener('pointerdown', handlePointerDown);
-    game.addEventListener('pointermove', handlePointerMove);
-    game.addEventListener('pointerup', handlePointerUp);
-    game.addEventListener('pointercancel', handlePointerUp);
-    difficultyScreen.addEventListener('pointermove', handleMenuPointerMove);
-
-    // Keep game dimensions correct across orientation changes / resizes
-    window.addEventListener('resize', handleResize);
+    // Touch and Mouse Input Events
+    canvas.addEventListener('pointerdown', (e) => handlePointerDown(e));
+    canvas.addEventListener('pointermove', (e) => handlePointerMove(e));
+    canvas.addEventListener('pointerup', (e) => handlePointerUp(e));
+    canvas.addEventListener('pointercancel', (e) => handlePointerCancel(e));
 
     // In-game buttons must work while another finger is steering
-    onPress(rainbowButton, useRainbow);
-    onPress(pauseButton, togglePause);
-    onPress(muteButton, () => setMuted(!gameState.isMuted));
+    onPress(dashButton, tryDash);
+    onPress(beamButton, tryBeam);
+    onPress(pauseButton, pauseRun);
 
-    // Pause and End Screen Controls
-    resumeButton.addEventListener('click', () => setPaused(false));
-    quitButton.addEventListener('click', showDifficultyScreen);
-    retryButton.addEventListener('click', startGame);
-    menuButton.addEventListener('click', showDifficultyScreen);
+    // Menu Events
+    previousShipButton.addEventListener('click', () => showShip(state.shipIndex - 1));
+    nextShipButton.addEventListener('click', () => showShip(state.shipIndex + 1));
+    buyShipButton.addEventListener('click', () => buyShownShip());
+    playButton.addEventListener('click', () => startRun());
+    dailyButton.addEventListener('click', () => startRun(getDaily()));
+    musicButtons.forEach(button => button.addEventListener('click', () => setMusic(!save.data.isMusicOn)));
+    soundButtons.forEach(button => button.addEventListener('click', () => setSound(!save.data.isMuted)));
+    document.querySelectorAll('[data-screen]').forEach((button) => {
+        button.addEventListener('click', () => openList(button.dataset.screen));
+    });
+    document.querySelectorAll('.back-button').forEach(button => button.addEventListener('click', () => showMenu()));
 
-    // A clicked button keeps focus, and Space would then press it again instead of blowing bubbles
+    // Pause and End Screen Events
+    resumeButton.addEventListener('click', () => resumeRun());
+    quitButton.addEventListener('click', () => finishRun());
+    retryButton.addEventListener('click', () => startRun(state.daily ? getDaily() : null));
+    shareButton.addEventListener('click', () => shareResult());
+    menuButton.addEventListener('click', () => showMenu());
+
+    // A clicked button keeps focus, and Space would then press it again instead of dashing
     document.addEventListener('click', (e) => {
         const button = e.target.closest('button');
-        if (button && e.detail > 0) button.blur();
+        if (!button) return;
+        sounds.tick();
+        if (e.detail > 0) button.blur();
     });
 
-    // Auto-pause when the tab/app loses focus (e.g. switching apps on mobile)
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('blur', releaseControls);
+    // Browsers only allow sound once the player has touched something
+    ['pointerup', 'touchend', 'click', 'keydown'].forEach((type) => {
+        document.addEventListener(type, () => sounds.wake(), { capture: true, passive: true });
+    });
+
+    // Pause when the tab or window loses focus, because keys no longer reach the game
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) pauseRun();
+    });
+    window.addEventListener('blur', () => pauseRun());
     document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    // Keep the field right when the phone turns or the window changes size
+    new ResizeObserver(() => handleResize()).observe(game);
+
+    // ====================================
+    // Game Loop
+    // ====================================
+
+    function gameLoop(now) {
+        const elapsed = Math.min(Math.max(now - lastFrameAt, 0) / 1000, MAX_STEP);
+        lastFrameAt = now;
+
+        if (state.screen === 'playing') {
+            steerWithKeys();
+            const before = battle.player.x;
+            battle.update(elapsed);
+            state.learned.steer += Math.abs(battle.player.x - before);
+            updateHint();
+            watchSpeed(elapsed);
+        }
+        if (RUN_SCREENS.includes(state.screen)) updateHud();
+
+        const isStill = state.screen === 'paused';
+        battle.draw(isStill ? 0 : elapsed);
+        sounds.setIntensity(battle.run.multiplier || 0);
+        sounds.updateMusic();
+        requestAnimationFrame(gameLoop);
+    }
+
+    function watchSpeed(elapsed) {
+        // A simpler picture is better than a slow game
+        usualFrameTime += (elapsed - usualFrameTime) * 0.02;
+        if (usualFrameTime > SLOW_FRAME && stage.simplify()) {
+            console.log('This device is slow, so the picture gets simpler');
+            measureGame();
+        }
+    }
+
+    function measureGame() {
+        // The HUD has to be visible for a moment to be measured
+        const wasHidden = hud.hidden;
+        hud.hidden = false;
+        const hudBottom = hud.offsetTop + hud.offsetHeight;
+        hud.hidden = wasHidden;
+
+        stage.resize(hudBottom);
+        const { left, scale } = stage.view;
+        game.style.setProperty('--field-left', `${left}px`);
+        game.style.setProperty('--field-width', `${stage.field.width * scale}px`);
+        game.style.setProperty('--hud-bottom', `${hudBottom}px`);
+        game.classList.toggle('has-side-room', stage.field.hasSideRoom);
+    }
+
+    function handleResize() {
+        const { width, playerY } = stage.field;
+        measureGame();
+        battle.resize({ width, playerY });
+    }
 
     // ====================================
     // Input
@@ -267,8 +287,177 @@ document.addEventListener('DOMContentLoaded', () => {
         button.addEventListener('click', (e) => {
             if (e.detail === 0) action();
         });
-        // Leave keyboard focus with the game, so Space keeps blowing bubbles
+        // Leave keyboard focus with the game, so Space keeps dashing
         button.addEventListener('mousedown', (e) => e.preventDefault());
+    }
+
+    function handleKeyDown(e) {
+        // Leave browser shortcuts alone, and let a focused button handle its own Space and Enter
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const isPressKey = PRESS_KEYS.includes(e.code);
+        if (isPressKey && e.target.closest('button')) return;
+        if (isPressKey || e.code.startsWith('Arrow')) e.preventDefault();
+        if (e.code === 'ArrowUp' || e.code === 'ArrowDown') scrollList(e.code === 'ArrowUp' ? -1 : 1);
+
+        if (state.screen === 'playing') state.keys.add(e.code);
+        if (e.repeat) return;
+        if (e.code === 'KeyM' && state.screen !== 'end') setSound(!save.data.isMuted);
+
+        const handlers = { menu: handleMenuKey, playing: handlePlayKey, upgrade: handleUpgradeKey, paused: handlePauseKey, end: handleEndKey };
+        const handler = handlers[state.screen] || handleListKey;
+        handler(e.code, isPressKey);
+    }
+
+    function handleMenuKey(code, isPressKey) {
+        const levelIndex = difficulties.findIndex(level => level.id === save.data.level);
+        if (LEFT_KEYS.includes(code)) showShip(state.shipIndex - 1);
+        if (RIGHT_KEYS.includes(code)) showShip(state.shipIndex + 1);
+        if (code === 'ArrowUp') setLevel(Math.max(levelIndex - 1, 0));
+        if (code === 'ArrowDown') setLevel(Math.min(levelIndex + 1, difficulties.length - 1));
+        if (isPressKey) startRun();
+    }
+
+    function handlePlayKey(code) {
+        if (code === 'Space') tryDash();
+        if (BEAM_KEYS.includes(code)) tryBeam();
+        if (code === 'Escape' || code === 'KeyP') pauseRun();
+    }
+
+    function handleUpgradeKey(code, isPressKey) {
+        const count = state.cards.length;
+        const number = Number(code.replace(/Digit|Numpad/, ''));
+        if (number >= 1 && number <= count) chooseCard(number - 1);
+        if (LEFT_KEYS.includes(code) || code === 'ArrowUp') highlightCard((Math.max(state.cardIndex, 0) - 1 + count) % count);
+        if (RIGHT_KEYS.includes(code) || code === 'ArrowDown') highlightCard((state.cardIndex + 1) % count);
+        if (isPressKey && state.cardIndex >= 0) chooseCard(state.cardIndex);
+    }
+
+    function handlePauseKey(code, isPressKey) {
+        if (isPressKey || code === 'Escape' || code === 'KeyP') resumeRun();
+    }
+
+    function handleEndKey(code, isPressKey) {
+        // Give keys mashed during the fight a moment to stop
+        if (!hasSettled(END_SETTLE_TIME)) return;
+
+        if (state.scoreEntry && /^Key[A-Z]$/.test(code)) typeInitial(code.slice(3));
+        if (state.scoreEntry && code === 'Backspace') highlightInitial(Math.max(state.letterIndex - 1, 0));
+        if (isPressKey) startRun(state.daily ? getDaily() : null);
+        if (code === 'Escape') showMenu();
+    }
+
+    function scrollList(direction) {
+        if (LIST_SCREENS.includes(state.screen)) screens[state.screen].scrollBy(0, direction * SCROLL_STEP);
+    }
+
+    function handleListKey(code) {
+        if (code === 'Escape' || code === 'Backspace') showMenu();
+    }
+
+    function steerWithKeys() {
+        const isHeld = (codes) => codes.some(code => state.keys.has(code));
+        const direction = Number(isHeld(RIGHT_KEYS)) - Number(isHeld(LEFT_KEYS));
+        battle.controls.direction = direction;
+        if (direction !== 0) battle.controls.targetX = null;
+    }
+
+    function steerTo(x, speed) {
+        battle.controls.targetX = battle.clampToField(x);
+        battle.controls.speed = speed;
+    }
+
+    function handlePointerDown(e) {
+        if (state.screen !== 'playing') return;
+        if (e.pointerType === 'mouse') {
+            if (e.button === 0) tryDash();
+            return;
+        }
+
+        // The first finger steers, and any other finger dashes
+        if (state.touch) {
+            tryDash();
+            return;
+        }
+        state.touch = { id: e.pointerId, x: e.clientX, startX: e.clientX, startY: e.clientY, startedAt: performance.now() };
+        canvas.setPointerCapture(e.pointerId);
+    }
+
+    function handlePointerMove(e) {
+        if (state.screen !== 'playing') return;
+        if (e.pointerType === 'mouse') {
+            steerTo(stage.toFieldX(e.clientX), MOUSE_SPEED);
+            return;
+        }
+        if (!state.touch || state.touch.id !== e.pointerId) return;
+
+        // Dragging moves the ship by as much as the finger moves, so it can stay in view
+        const { controls, player } = battle;
+        const from = controls.targetX === null ? player.x : controls.targetX;
+        steerTo(from + stage.toFieldDistance(e.clientX - state.touch.x) * TOUCH_GAIN, TOUCH_SPEED);
+        state.touch.x = e.clientX;
+    }
+
+    function handlePointerUp(e) {
+        const { touch } = state;
+        if (!touch || touch.id !== e.pointerId) return;
+
+        // A quick tap without dragging is a dash too, for playing with one thumb
+        const distance = Math.hypot(e.clientX - touch.startX, e.clientY - touch.startY);
+        const isTap = performance.now() - touch.startedAt < TAP_TIME && distance < TAP_DISTANCE;
+        state.touch = null;
+        if (isTap) tryDash();
+    }
+
+    function handlePointerCancel(e) {
+        if (state.touch && state.touch.id === e.pointerId) state.touch = null;
+    }
+
+    function releaseControls() {
+        state.keys.clear();
+        state.touch = null;
+    }
+
+    function tryDash() {
+        if (state.screen === 'playing' && battle.dash()) state.learned.dash = true;
+    }
+
+    function tryBeam() {
+        if (state.screen !== 'playing') return;
+        if (battle.fireBeam()) state.learned.beam = true;
+        else if (battle.run.beamTime <= 0) restartAnimation(beamButton, 'is-refusing');
+    }
+
+    // ====================================
+    // Screens
+    // ====================================
+
+    function showScreen(name) {
+        state.screen = name;
+        state.shownAt = performance.now();
+        Object.entries(screens).forEach(([id, screen]) => {
+            screen.hidden = id !== name;
+            screen.scrollTop = 0;
+        });
+
+        const isInRun = RUN_SCREENS.includes(name);
+        game.classList.toggle('is-in-run', isInRun);
+        [hud, dashButton, beamButton].forEach((element) => {
+            element.hidden = !isInRun;
+        });
+        if (!isInRun) bossBar.hidden = true;
+        if (name !== 'playing') {
+            banner.hidden = true;
+            delete shown.hint;
+            hint.hidden = true;
+            releaseControls();
+        }
+
+        sounds.setMuffled(name === 'paused' || name === 'upgrade');
+        dropFocus();
+    }
+
+    function hasSettled(time) {
+        return performance.now() - state.shownAt > time;
     }
 
     function dropFocus() {
@@ -276,304 +465,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (document.activeElement) document.activeElement.blur();
     }
 
-    function handleKeyDown(e) {
-        // Let a button reached with Tab handle its own Space and Enter
-        const isPressKey = e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter';
-        if (isPressKey && e.target.closest('button')) return;
-
-        const isGameKey = isPressKey || e.code.startsWith('Arrow');
-        if (isGameKey) e.preventDefault();
-
-        if (gameState.screen === 'menu') {
-            if (!e.repeat) handleMenuKey(e.code, isPressKey);
-        } else if (gameState.screen === 'finished') {
-            const hasSettled = performance.now() - gameState.endedAt > END_SCREEN_SETTLE_TIME;
-            if (isPressKey && !e.repeat && hasSettled) startGame();
-        } else if (gameState.isPaused) {
-            if ((isPressKey || e.code === 'Escape') && !e.repeat) setPaused(false);
-        } else {
-            gameState.keys[e.code] = true;
-            if (e.repeat) return;
-            if (e.code === 'Escape' || e.code === 'KeyP') setPaused(true);
-            if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Enter') useRainbow();
-        }
-    }
-
-    function handleMenuKey(code, isPressKey) {
-        if (code === 'ArrowLeft') setShip((selectedShipIndex - 1 + ships.length) % ships.length);
-        if (code === 'ArrowRight') setShip((selectedShipIndex + 1) % ships.length);
-        if (code === 'ArrowUp') setDifficulty((selectedDifficultyIndex - 1 + difficulties.length) % difficulties.length);
-        if (code === 'ArrowDown') setDifficulty((selectedDifficultyIndex + 1) % difficulties.length);
-        if (isPressKey) startGame();
-    }
-
-    function handleKeyUp(e) {
-        gameState.keys[e.code] = false;
-    }
-
-    function handlePointerDown(e) {
-        if (gameState.steeringPointerId !== null || e.button !== 0) return;
-
-        gameState.steeringPointerId = e.pointerId;
-        gameState.pointerFiring = true;
-        game.setPointerCapture(e.pointerId);
-        steerTowards(e.clientX);
-    }
-
-    function handlePointerMove(e) {
-        // A mouse steers without being pressed; touch steers with the finger that started
-        if (e.pointerType === 'mouse' || e.pointerId === gameState.steeringPointerId) {
-            steerTowards(e.clientX);
-        }
-    }
-
-    function handlePointerUp(e) {
-        if (e.pointerId !== gameState.steeringPointerId) return;
-
-        gameState.steeringPointerId = null;
-        gameState.pointerFiring = false;
-    }
-
-    function handleMenuPointerMove(e) {
-        // The aliens on the menu watch the finger or mouse
-        const look = (e.clientX / window.innerWidth - 0.5) * 10;
-        palShelf.style.setProperty('--look-x', Math.round(look));
-    }
-
-    function steerTowards(clientX) {
-        gameState.targetX = clampPlayerX(clientX - game.getBoundingClientRect().left - gameState.playerSize / 2);
-    }
-
-    function releaseControls() {
-        gameState.keys = {};
-        gameState.steeringPointerId = null;
-        gameState.pointerFiring = false;
-        gameState.targetX = null;
-    }
-
-    function handleVisibilityChange() {
-        if (document.hidden && gameState.screen === 'playing') setPaused(true);
-    }
-
-    function handleResize() {
-        if (gameState.screen !== 'playing') return;
-
-        const previousWidth = gameState.width;
-        const previousHeight = gameState.height;
-        measureGame();
-
-        // Turning the phone changes the room available, so line the aliens up again
-        if (gameState.width !== previousWidth || gameState.height !== previousHeight) {
-            createStarfield();
-            arrangeEnemies();
-        }
-    }
-
-    // ====================================
-    // Menu
-    // ====================================
-
-    function findSavedIndex(options, key) {
-        return Math.max(0, options.findIndex(option => option.id === safeGetItem(key)));
-    }
-
-    function setDifficulty(index) {
-        selectedDifficultyIndex = index;
-        gameState.level = difficulties[index];
-        safeSetItem(LEVEL_KEY, difficulties[index].id);
-
-        difficulties.forEach((difficulty, idx) => {
-            document.getElementById(difficulty.id).classList.toggle('selected', idx === index);
-        });
-    }
-
-    function buildShipPicker() {
-        ships.forEach((ship, index) => {
-            const button = document.createElement('button');
-            button.classList.add('ship-choice');
-            button.setAttribute('aria-label', ship.name);
-            button.innerHTML = ship.art;
-            button.addEventListener('click', () => {
-                setShip(index);
-                sounds.bump();
-            });
-            shipPicker.appendChild(button);
-        });
-    }
-
-    function setShip(index) {
-        selectedShipIndex = index;
-        shipArt.innerHTML = ships[index].art;
-        safeSetItem(SHIP_KEY, ships[index].id);
-
-        [...shipPicker.children].forEach((button, idx) => {
-            button.classList.toggle('selected', idx === index);
-            button.setAttribute('aria-pressed', String(idx === index));
-        });
-    }
-
-    function renderPalShelf() {
-        palShelf.replaceChildren(...pals.map((pal) => {
-            const hasMet = gameState.metPals.includes(pal.id);
-            const button = document.createElement('button');
-            button.classList.add('pal');
-            button.classList.toggle('mystery', !hasMet);
-            button.setAttribute('aria-label', hasMet ? pal.name : 'Mystery alien');
-            button.innerHTML = pal.art;
-            button.addEventListener('click', () => greetPal(button, pal, hasMet));
-            return button;
-        }));
-    }
-
-    function greetPal(button, pal, hasMet) {
-        if (hasMet) {
-            palSpeech.textContent = `Hi, I'm ${pal.name}!`;
-            sounds.giggle(pal.voice);
-        } else {
-            palSpeech.textContent = pal.isBoss ? `Reach wave ${BOSS_WAVE_INTERVAL} to meet me!` : 'Who am I? Come and find me!';
-            sounds.notYet();
-        }
-
-        restartAnimation(button, hasMet ? 'dancing' : 'wiggling');
-    }
-
-    // ====================================
-    // Screens
-    // ====================================
-
-    function showScreen(screen) {
-        dropFocus();
-        gameState.screen = screen;
-        difficultyScreen.hidden = screen !== 'menu';
-        gameScreen.hidden = screen === 'menu';
-        gameOverScreen.hidden = screen !== 'finished';
-        pauseScreen.hidden = true;
-    }
-
-    function showDifficultyScreen() {
-        cancelAnimationFrame(gameState.animationFrameId);
-        resetEntities();
+    function showMenu() {
+        battle.stop();
+        renderMenu();
+        sounds.playMusic('menu');
         showScreen('menu');
-        renderPalShelf();
-        palSpeech.textContent = 'The aliens are lost! Blow bubbles to float them home.';
-        difficultyHighScore.textContent = gameState.highScore > 0 ? `Best score: ${gameState.highScore}` : '';
     }
 
-    function startGame() {
-        showScreen('playing');
-        cancelAnimationFrame(gameState.animationFrameId);
-        resetEntities();
-        releaseControls();
-
-        Object.assign(gameState, {
-            isPaused: false,
-            clock: 0,
-            lastFrameAt: null,
-            safeUntil: 0,
-            lastBubbleAt: -1,
-            enemyDirection: 1,
-            nextWaveAt: null,
-            nextBlinkAt: 0,
-            activePowerUp: null,
-            shieldHits: 0,
-            rainbowCharge: 0,
-            score: 0,
-            lives: gameState.level.hearts,
-            wave: 1,
-            helped: 0,
-            combo: 0,
-            lastPopAt: 0,
-            newPals: []
-        });
-
-        measureGame();
-        gameState.playerX = (gameState.width - gameState.playerSize) / 2;
-        createStarfield();
-        startWave();
-        updateRainbowButton();
-        showHint(isTouchDevice ? 'Slide your finger to fly!' : '← → to fly, Space for bubbles');
-
-        gameState.animationFrameId = requestAnimationFrame(gameLoop);
-    }
-
-    function measureGame() {
-        const gameRect = game.getBoundingClientRect();
-        gameState.width = gameRect.width;
-        gameState.height = gameRect.height;
-        gameState.playerSize = player.offsetWidth;
-        gameState.playerY = player.offsetTop;
-        gameState.playerX = clampPlayerX(gameState.playerX);
-        gameState.targetX = null;
-    }
-
-    function resetEntities() {
-        // Everything that comes and goes during play carries this class
-        game.querySelectorAll('.entity').forEach(element => element.remove());
-        gameState.enemies = [];
-        gameState.bullets = [];
-        gameState.goo = [];
-        gameState.pickUps = [];
-        gameState.rainbow = null;
-        bossHealthBar.hidden = true;
-        hint.hidden = true;
-    }
-
-    // ====================================
-    // Game Loop
-    // ====================================
-
-    function gameLoop(timestamp) {
-        if (gameState.screen !== 'playing') return;
-
-        // Moving by elapsed time keeps the speed the same on 60Hz and 120Hz screens
-        const step = gameState.lastFrameAt === null ? 0 : Math.min((timestamp - gameState.lastFrameAt) / 1000, MAX_STEP);
-        gameState.lastFrameAt = timestamp;
-
-        if (!gameState.isPaused) {
-            gameState.clock += step;
-            updateStarfield(step);
-            updatePlayer(step);
-            updateActivePowerUp();
-            handleShooting();
-            updateBullets(step);
-            updateRainbow(step);
-            moveEnemies(step);
-            blinkEnemies();
-            maybeThrowGoo();
-            updateGoo(step);
-            updatePickUps(step);
-            maybeStartNextWave();
-        }
-
-        gameState.animationFrameId = requestAnimationFrame(gameLoop);
-    }
-
-    function createEntity(className, x, y) {
-        const element = document.createElement('div');
-        element.className = `entity ${className}`;
-        game.appendChild(element);
-
-        const entity = { element, x, y };
-        placeEntity(entity);
-        return entity;
-    }
-
-    function placeEntity(entity) {
-        entity.element.style.transform = `translate(${entity.x}px, ${entity.y}px)`;
-    }
-
-    function removeFrom(list, entity) {
-        entity.element.remove();
-        list.splice(list.indexOf(entity), 1);
-    }
-
-    function isOverlapping(a, b) {
-        return (
-            a.x < b.x + b.width &&
-            a.x + a.width > b.x &&
-            a.y < b.y + b.height &&
-            a.y + a.height > b.y
-        );
+    function openList(name) {
+        const renderers = { missions: renderMissions, aliens: renderAlienFiles, scores: renderScores };
+        renderers[name]();
+        showScreen(name);
     }
 
     function restartAnimation(element, className) {
@@ -583,738 +485,693 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ====================================
-    // Starfield
+    // Pictures & Text
     // ====================================
 
-    function createStarfield() {
-        gameState.stars.forEach(star => star.element.remove());
-        gameState.stars = [];
-
-        for (let i = 0; i < NUM_STARS; i++) {
-            const sizeIndex = Math.floor(Math.random() * STAR_SIZES.length);
-            const star = createEntity('star', Math.random() * gameState.width, Math.random() * gameState.height);
-            star.speed = STAR_SPEEDS[sizeIndex];
-            star.element.style.width = STAR_SIZES[sizeIndex] + 'px';
-            star.element.style.height = STAR_SIZES[sizeIndex] + 'px';
-            star.element.style.opacity = Math.random() * 0.5 + 0.4;
-            gameState.stars.push(star);
-        }
+    function drawIcon(id) {
+        return SPACE_ART.toSvg(SPACE_ART.icons[id]);
     }
 
-    function updateStarfield(step) {
-        gameState.stars.forEach(star => {
-            star.y += star.speed * step;
+    function drawUpgrade(id) {
+        return SPACE_ART.toSvg(SPACE_ART.upgradeIcons[id]);
+    }
 
-            if (star.y > gameState.height) {
-                star.y = 0;
-                star.x = Math.random() * gameState.width;
-            }
+    function drawAlien(id) {
+        return SPACE_ART.toSvg(SPACE_ART.aliens[id]);
+    }
 
-            placeEntity(star);
+    function drawShip(id) {
+        return id === 'classic' ? '<img src="ship.png" alt="">' : SPACE_ART.toSvg(SPACE_ART.ships[id]);
+    }
+
+    function drawMeter(share, className = '') {
+        return `<span class="meter ${className}"><span class="meter-fill" style="transform: scaleX(${Math.min(share, 1).toFixed(3)})"></span></span>`;
+    }
+
+    function drawPrice(price) {
+        return `<span class="price">${drawIcon('crystal')}${price}</span>`;
+    }
+
+    function drawStaticIcons() {
+        document.querySelectorAll('[data-icon]').forEach((element) => {
+            element.innerHTML = drawIcon(element.dataset.icon);
+        });
+        document.querySelectorAll('[data-alien]').forEach((element) => {
+            element.innerHTML = drawAlien(element.dataset.alien);
+        });
+        hudCrystalIcon.innerHTML = drawIcon('crystal');
+        pauseButton.innerHTML = drawIcon('pause');
+        dashButton.querySelector('.action-icon').innerHTML = drawUpgrade('dash');
+        beamButton.querySelector('.action-icon').innerHTML = drawUpgrade('beam');
+    }
+
+    function showBanner(title, note = '', kind = '') {
+        bannerTitle.textContent = title;
+        bannerNote.textContent = note;
+        banner.className = kind;
+        banner.hidden = false;
+        restartAnimation(banner, 'is-showing');
+    }
+
+    function showToast(html) {
+        // During a run there is only room for one message, so the others wait their turn
+        if (state.screen === 'playing' && toasts.firstChild) {
+            waitingToasts.push(html);
+            return;
+        }
+
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = html;
+        toasts.appendChild(toast);
+        while (toasts.children.length > 2) toasts.firstChild.remove();
+        setTimeout(() => {
+            toast.remove();
+            if (waitingToasts.length > 0) showToast(waitingToasts.shift());
+        }, TOAST_TIME);
+    }
+
+    // ====================================
+    // Menu
+    // ====================================
+
+    function renderMenu() {
+        renderRankBadge();
+        renderShip();
+        renderLasers();
+        renderLevels();
+        renderDailyButton();
+    }
+
+    function renderRankBadge() {
+        const rank = save.getRank();
+        const pips = Array.from({ length: MISSIONS_PER_RANK }, (_, i) => `<i class="pip${rank.isTop || i < rank.steps ? ' is-lit' : ''}"></i>`);
+        rankBadge.innerHTML = `<span>${rank.name}</span><span class="pips">${pips.join('')}</span>`;
+        rankBadge.setAttribute('aria-label', `Rank: ${rank.name}. Open missions`);
+        crystalCount.textContent = formatNumber(save.data.crystals);
+    }
+
+    function showShip(index) {
+        state.shipIndex = (index + ships.length) % ships.length;
+        const ship = ships[state.shipIndex];
+        if (save.data.ownedShips.includes(ship.id)) {
+            save.data.ship = ship.id;
+            save.store();
+        }
+        renderShip();
+        restartAnimation(shipArt, 'is-arriving');
+    }
+
+    function renderShip() {
+        const ship = ships[state.shipIndex];
+        const isOwned = save.data.ownedShips.includes(ship.id);
+        shipArt.innerHTML = drawShip(ship.id);
+        shipArt.classList.toggle('is-locked', !isOwned);
+        shipName.textContent = ship.name;
+        shipPerk.textContent = ship.perk;
+        laserPicker.hidden = !isOwned;
+        buyShipButton.hidden = isOwned;
+        buyShipButton.classList.toggle('is-affordable', save.data.crystals >= ship.price);
+        buyShipButton.innerHTML = `${drawIcon('lock')}<span>Unlock</span>${drawPrice(ship.price)}`;
+        crystalCount.textContent = formatNumber(save.data.crystals);
+    }
+
+    function buyShownShip() {
+        const ship = ships[state.shipIndex];
+        if (!save.buyShip(ship)) {
+            refusePurchase(ship);
+            return;
+        }
+
+        celebratePurchase(`${ship.name} is yours!`);
+        showShip(state.shipIndex);
+    }
+
+    function refusePurchase(item) {
+        sounds.denied();
+        showToast(`${drawIcon('crystal')}<span>${formatNumber(item.price - save.data.crystals)} more crystals to go</span>`);
+    }
+
+    function celebratePurchase(message) {
+        sounds.purchase();
+        showToast(`<span>${message}</span>`);
+        crystalCount.textContent = formatNumber(save.data.crystals);
+    }
+
+    function renderLasers() {
+        laserPicker.innerHTML = '';
+        lasers.forEach((laser) => {
+            const isOwned = save.data.ownedLasers.includes(laser.id);
+            const button = document.createElement('button');
+            button.className = 'laser';
+            button.classList.toggle('is-rainbow', laser.color === 'rainbow');
+            button.classList.toggle('is-locked', !isOwned);
+            button.style.setProperty('--laser', laser.color === 'rainbow' ? '#ffffff' : laser.color);
+            button.innerHTML = `<span class="laser-bolt"></span>${isOwned ? '' : drawIcon('lock')}`;
+            button.setAttribute('aria-label', isOwned ? `${laser.name} laser` : `${laser.name} laser, locked, ${laser.price} crystals`);
+            button.setAttribute('aria-pressed', String(save.data.laser === laser.id));
+            button.addEventListener('click', () => pickLaser(laser));
+            laserPicker.appendChild(button);
+        });
+    }
+
+    function pickLaser(laser) {
+        const isOwned = save.data.ownedLasers.includes(laser.id);
+        const isConfirmed = state.laserToConfirm && state.laserToConfirm.id === laser.id && performance.now() < state.laserToConfirm.until;
+
+        if (!isOwned && save.data.crystals < laser.price) {
+            refusePurchase(laser);
+            return;
+        }
+        if (!isOwned && !isConfirmed) {
+            state.laserToConfirm = { id: laser.id, until: performance.now() + CONFIRM_TIME };
+            showToast(`<span>${laser.name} laser: tap again to buy</span>${drawPrice(laser.price)}`);
+            return;
+        }
+        if (!isOwned && save.buyLaser(laser)) celebratePurchase(`${laser.name} laser unlocked!`);
+
+        save.data.laser = laser.id;
+        save.store();
+        renderLasers();
+        renderShip();
+    }
+
+    function renderLevels() {
+        levelPicker.innerHTML = '';
+        difficulties.forEach((level, index) => {
+            const button = document.createElement('button');
+            button.className = 'level';
+            button.textContent = level.name;
+            button.setAttribute('aria-pressed', String(level.id === save.data.level));
+            button.addEventListener('click', () => setLevel(index));
+            levelPicker.appendChild(button);
+        });
+        const { id, note, scoreBonus } = difficulties.find(level => level.id === save.data.level);
+        const isTooEasy = id === 'easy' && save.data.scores.some(({ wave }) => wave >= READY_FOR_MORE);
+        if (isTooEasy) levelNote.textContent = 'Too easy? Ace gives 1.5\u00d7 score.';
+        else levelNote.textContent = scoreBonus > 1 ? `${note} ${scoreBonus}\u00d7 score.` : note;
+    }
+
+    function setLevel(index) {
+        save.data.level = difficulties[index].id;
+        save.store();
+        renderLevels();
+    }
+
+    function setSound(isMuted) {
+        save.data.isMuted = isMuted;
+        save.store();
+        sounds.setMuted(isMuted);
+        soundButtons.forEach((button) => {
+            button.innerHTML = drawIcon(isMuted ? 'soundOff' : 'soundOn');
+            button.setAttribute('aria-label', isMuted ? 'Turn sound on' : 'Turn sound off');
+        });
+    }
+
+    function setMusic(isMusicOn) {
+        save.data.isMusicOn = isMusicOn;
+        save.store();
+        sounds.setMusicOn(isMusicOn);
+        musicButtons.forEach((button) => {
+            button.innerHTML = drawIcon(isMusicOn ? 'musicOn' : 'musicOff');
+            button.setAttribute('aria-label', isMusicOn ? 'Turn music off' : 'Turn music on');
         });
     }
 
     // ====================================
-    // Player
+    // Daily Run
     // ====================================
 
-    function clampPlayerX(x) {
-        return Math.max(0, Math.min(x, gameState.width - gameState.playerSize));
-    }
-
-    function updatePlayer(step) {
-        const keys = gameState.keys;
-        const direction = Number(Boolean(keys.ArrowRight || keys.KeyD)) - Number(Boolean(keys.ArrowLeft || keys.KeyA));
-        const previousX = gameState.playerX;
-
-        if (direction !== 0) {
-            const speed = Math.max(PLAYER_MIN_SPEED, Math.min(gameState.width * 0.6, PLAYER_MAX_SPEED));
-            gameState.targetX = null;
-            gameState.playerX += direction * speed * step;
-        } else if (gameState.targetX !== null) {
-            gameState.playerX += (gameState.targetX - gameState.playerX) * Math.min(1, step * PLAYER_FOLLOW_RATE);
-        }
-        gameState.playerX = clampPlayerX(gameState.playerX);
-
-        const velocity = step > 0 ? (gameState.playerX - previousX) / step : 0;
-        const tilt = Math.max(-PLAYER_MAX_TILT, Math.min(velocity / 30, PLAYER_MAX_TILT));
-
-        player.style.transform = `translateX(${gameState.playerX}px)`;
-        shipArt.style.transform = `rotate(${tilt}deg)`;
-        player.classList.toggle('hurt', gameState.clock < gameState.safeUntil);
-        updateAlienGaze();
-    }
-
-    function updateAlienGaze() {
-        // The aliens' eyes follow the ship
-        const look = Math.round((gameState.playerX / gameState.width - 0.5) * 10);
-        if (look === gameState.lookX) return;
-
-        gameState.lookX = look;
-        game.style.setProperty('--look-x', look);
-    }
-
-    function getPlayerBounds(reach = 0) {
+    function getDaily() {
+        // The date picks the ship, the twist and the waves, so everybody gets the same run
+        const now = new Date();
+        const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+        const pad = (number) => String(number).padStart(2, '0');
         return {
-            x: gameState.playerX - reach,
-            y: gameState.playerY - reach,
-            width: gameState.playerSize + reach * 2,
-            height: gameState.playerSize + reach * 2
+            date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+            label: now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+            seed: day * 7907,
+            twist: twists[day % twists.length],
+            ship: ships[(day + Math.floor(day / twists.length)) % ships.length]
         };
     }
 
-    function loseHeart(message) {
-        gameState.lives -= 1;
-        gameState.combo = 0;
-        gameState.safeUntil = gameState.clock + SAFE_TIME_AFTER_HIT;
-        sounds.oops();
-        vibrate(40);
-        showShipMessage(message);
-        updateHud();
-
-        if (gameState.lives <= 0) endGame();
+    function getDailyBest(daily) {
+        return save.data.daily.date === daily.date ? save.data.daily.best : 0;
     }
 
-    function vibrate(pattern) {
-        if (navigator.vibrate) {
-            navigator.vibrate(pattern);
-        }
+    function renderDailyButton() {
+        const daily = getDaily();
+        const best = getDailyBest(daily);
+        dailyNote.textContent = best > 0
+            ? `${daily.twist.name} \u2022 Best ${formatNumber(best)}`
+            : `${daily.twist.name}: ${daily.twist.note}`;
     }
 
     // ====================================
-    // Bubbles
+    // Lists
     // ====================================
 
-    function handleShooting() {
-        const isPressing = gameState.keys.Space || gameState.pointerFiring;
-        if (!isPressing && !gameState.level.autoBubbles) return;
-
-        const powerUp = gameState.activePowerUp;
-        let cooldown = isPressing ? BUBBLE_COOLDOWN : AUTO_BUBBLE_COOLDOWN;
-        if (powerUp && powerUp.type === 'rapid') cooldown = RAPID_BUBBLE_COOLDOWN;
-        if (gameState.clock - gameState.lastBubbleAt < cooldown) return;
-
-        gameState.lastBubbleAt = gameState.clock;
-        const drifts = powerUp && powerUp.type === 'spread' ? [-SPREAD_BUBBLE_DRIFT, 0, SPREAD_BUBBLE_DRIFT] : [0];
-        drifts.forEach(spawnBullet);
-        sounds.bubble();
+    function drawMission(mission) {
+        const progress = save.getProgress(mission);
+        return `<div class="mission">
+            <span class="mission-text">${mission.text}</span>
+            ${drawPrice(mission.reward)}
+            ${drawMeter(progress / mission.goal)}
+            <span class="mission-count">${formatNumber(progress)}/${formatNumber(mission.goal)}</span>
+        </div>`;
     }
 
-    function spawnBullet(drift) {
-        const x = gameState.playerX + (gameState.playerSize - BUBBLE_SIZE) / 2;
-        const bullet = createEntity('bullet', x, gameState.playerY - BUBBLE_SIZE / 2);
-        bullet.drift = drift;
-        gameState.bullets.push(bullet);
+    function renderMissions() {
+        const rank = save.getRank();
+        const open = save.getOpenMissions();
+        const left = MISSIONS_PER_RANK - rank.steps;
+        const nextRank = rank.isTop
+            ? 'Top rank. Nothing left to prove.'
+            : `${left} more ${left === 1 ? 'mission' : 'missions'} to reach ${ranks[rank.index + 1]}`;
+        rankCard.innerHTML = `
+            <p class="label">Your rank</p>
+            <p class="rank-name">${rank.name}</p>
+            ${drawMeter(rank.done / rank.total)}
+            <p>${nextRank}</p>`;
+        missionList.innerHTML = open.length > 0
+            ? open.map(mission => `<div class="panel">${drawMission(mission)}</div>`).join('')
+            : '<p class="panel">Every mission done. The aliens are filing a complaint.</p>';
     }
 
-    function updateBullets(step) {
-        [...gameState.bullets].forEach((bullet) => {
-            bullet.y -= BUBBLE_SPEED * step;
-            bullet.x += bullet.drift * step;
+    function renderAlienFiles() {
+        const files = [
+            ...ALIEN_FILES.map(id => ({ id, ...aliens[id] })),
+            ...bosses.map(boss => ({ ...boss, isBoss: true }))
+        ];
+        alienList.innerHTML = files.map((file) => {
+            const kills = save.data.kills[file.id] || 0;
+            const shinies = save.data.kills[`${file.id}Shiny`] || 0;
+            const picture = shinies > 0 ? `${file.id}Shiny` : file.id;
+            return `<div class="panel alien-file${kills ? '' : ' is-unknown'}${file.isBoss ? ' is-boss' : ''}">
+                <div class="alien-picture">${drawAlien(picture)}</div>
+                <h3>${kills ? file.name : '???'}</h3>
+                <p>${kills ? file.note : 'Not met yet.'}</p>
+                ${kills ? `<p class="label" title="Blasted">${drawIcon('target')}${formatNumber(kills)}</p>` : ''}
+                ${shinies ? `<p class="label is-shiny">Shiny \u00d7${shinies}</p>` : ''}
+            </div>`;
+        }).join('');
+    }
 
-            if (bullet.y + BUBBLE_SIZE < 0) {
-                removeFrom(gameState.bullets, bullet);
-                return;
-            }
+    function renderScores() {
+        const { scores, daily } = save.data;
+        const rows = scores.map((entry, i) => `<li${i === 0 ? ' class="is-first"' : ''}>
+            <span>${i + 1}</span>
+            <span>${entry.name}</span>
+            <span>${formatNumber(entry.score)}</span>
+            <span class="label">${entry.wave ? `Wave ${entry.wave}` : ''}</span>
+        </li>`);
+        scoreList.innerHTML = rows.join('') || '<li class="is-empty">No scores yet. Somebody has to go first.</li>';
 
-            placeEntity(bullet);
-            checkBulletHitsEnemy(bullet);
+        const today = getDaily();
+        const best = getDailyBest(today);
+        dailyScore.innerHTML = `
+            <p class="label">Daily run, ${today.label}</p>
+            <p class="rank-name">${best > 0 ? formatNumber(best) : 'Not played'}</p>
+            <p>${best > 0 ? `Wave ${daily.wave} \u2022 ` : ''}${today.twist.name}: ${today.twist.note}</p>`;
+    }
+
+    // ====================================
+    // Run
+    // ====================================
+
+    function startRun(daily = null) {
+        state.daily = daily;
+        state.stats = {};
+        Object.keys(shown).forEach(key => delete shown[key]);
+        showScreen('playing');
+        battle.start({
+            level: difficulties.find(level => level.id === (daily ? DAILY_LEVEL : save.data.level)),
+            ship: daily ? daily.ship : ships.find(ship => ship.id === save.data.ship),
+            laser: lasers.find(laser => laser.id === save.data.laser),
+            twist: daily ? daily.twist : {},
+            seed: daily ? daily.seed : Math.floor(Math.random() * 1e9)
         });
     }
 
-    function checkBulletHitsEnemy(bullet) {
-        const bulletBounds = { x: bullet.x, y: bullet.y, width: BUBBLE_SIZE, height: BUBBLE_SIZE };
-        const enemy = gameState.enemies.find(candidate => isOverlapping(bulletBounds, candidate));
-        if (!enemy) return;
-
-        removeFrom(gameState.bullets, bullet);
-        hitEnemy(enemy, 1);
+    function pauseRun() {
+        if (state.screen !== 'playing') return;
+        save.store();
+        renderLoadout();
+        showScreen('paused');
     }
 
-    function hitEnemy(enemy, hits) {
-        gameState.score += SCORE_PER_HIT;
-        enemy.health -= hits;
+    function resumeRun() {
+        lastFrameAt = performance.now();
+        showScreen('playing');
+    }
 
-        if (enemy.health <= 0) {
-            floatEnemyHome(enemy);
-        } else {
-            // The bubble around the alien grows clearer with every hit
-            enemy.element.style.setProperty('--bubbled', 1 - enemy.health / enemy.maxHealth);
-            restartAnimation(enemy.element, 'bumped');
-            sounds.bump();
-        }
+    function renderLoadout() {
+        const owned = Object.entries(battle.run.upgrades);
+        loadout.innerHTML = owned.map(([id, level]) => (
+            `<span class="loadout-item">${drawUpgrade(id)}${level > 1 ? `<b>${level}</b>` : ''}</span>`
+        )).join('');
+    }
 
-        if (enemy.isBoss) {
-            bossHealthFill.style.width = Math.max(enemy.health, 0) / enemy.maxHealth * 100 + '%';
-        }
+    function handleWaveStart({ wave, boss, swarm, newcomer }) {
+        trackBest('wave', wave);
+        if (battle.run.level.id !== 'easy') trackBest('toughWave', wave);
+        if (battle.run.level.id === 'hard') trackBest('insaneWave', wave);
 
-        updateHud();
+        sounds.playMusic(boss ? 'boss' : 'battle');
+        if (boss) sounds.enrage();
+        if (boss) showBanner(boss.name, boss.note, 'is-danger');
+        else showBanner(`Wave ${wave}`, getWaveNote(wave, swarm, newcomer));
+        waveLabel.textContent = `Wave ${wave}`;
+        bossBar.hidden = !boss;
+        if (boss) bossName.textContent = boss.name;
+    }
+
+    function getWaveNote(wave, swarm, newcomer) {
+        if (state.daily && wave === 1) return `${state.daily.twist.name}. ${state.daily.twist.note}`;
+        if (swarm) return `${aliens[swarm].name} swarm!`;
+        if (newcomer && aliens[newcomer].note) return `${aliens[newcomer].name}. ${aliens[newcomer].note}`;
+        return '';
+    }
+
+    function handleWaveClear({ wave, boss, isPerfect, bonus }) {
+        if (isPerfect) trackStat('perfectWaves');
+        trackBest('score', battle.run.score);
+        save.store();
+        bossBar.hidden = true;
+        if (boss) showBanner(`${boss.name} down!`, RAISE_MESSAGE, 'is-win');
+        else showBanner(isPerfect ? 'Perfect!' : 'Wave clear', `+${formatNumber(bonus)}`, 'is-win');
+        console.log(`Wave ${wave} cleared`);
+    }
+
+    function handleKill(type, isShiny) {
+        const { kills } = save.data;
+        kills[type] = (kills[type] || 0) + 1;
+        if (isShiny) kills[`${type}Shiny`] = (kills[`${type}Shiny`] || 0) + 1;
+        trackStat('kills');
+        if (type === 'ufo') trackStat('ufos');
+        if (bosses.some(boss => boss.id === type)) trackStat(type);
+    }
+
+    function handleHurt() {
+        restartAnimation(hearts, 'is-hurt');
+        if (navigator.vibrate) navigator.vibrate(60);
     }
 
     // ====================================
-    // Aliens
+    // Missions
     // ====================================
 
-    function createEnemy(pal, health) {
-        const enemy = createEntity('enemy', 0, 0);
-        enemy.element.classList.toggle('enemy-boss', Boolean(pal.isBoss));
-        enemy.element.innerHTML = `<div class="pal-body">${pal.art}<div class="pal-bubble"></div></div>`;
-        enemy.element.style.setProperty('--wobble-delay', `${-Math.random() * 2}s`);
-
-        Object.assign(enemy, {
-            pal,
-            health,
-            maxHealth: health,
-            isBoss: Boolean(pal.isBoss),
-            scoreValue: pal.isBoss ? SCORE_PER_KILL * BOSS_SCORE_MULTIPLIER : SCORE_PER_KILL,
-            width: 0,
-            height: 0
-        });
-        gameState.enemies.push(enemy);
+    function trackStat(stat, amount = 1) {
+        state.stats[stat] = (state.stats[stat] || 0) + amount;
+        if (stat === 'crystals') save.data.crystals += amount;
+        updateMissions(stat, amount);
     }
 
-    function getFormationGrid(count) {
-        const { width, playerY } = gameState;
-        const size = Math.max(ENEMY_MIN_SIZE, Math.min(width / 8.5, playerY / 7, ENEMY_MAX_SIZE));
-        const spacing = size * (1 + ENEMY_GAP_RATIO);
-
-        // Short, wide screens get longer rows so the aliens never start near the ground
-        const roomyColumns = Math.max(1, Math.floor(width * FORMATION_MAX_WIDTH_RATIO / spacing));
-        const roomyRows = Math.max(1, Math.floor((playerY * FORMATION_MAX_HEIGHT_RATIO - ENEMY_TOP) / spacing));
-        const columns = Math.min(roomyColumns, Math.max(ENEMY_COLUMNS, Math.ceil(count / roomyRows)));
-
-        return { size, spacing, columns, roomyRows };
+    function trackBest(stat, value) {
+        state.stats[stat] = Math.max(state.stats[stat] || 0, value);
+        updateMissions(stat, 0);
     }
 
-    function arrangeEnemies() {
-        // Lines up whoever is left at the top of the sky
-        const enemies = gameState.enemies;
-        if (enemies.length === 0) return;
-
-        const grid = getFormationGrid(enemies.length);
-        const bossSize = Math.min(BOSS_MAX_SIZE, gameState.width * 0.36, gameState.playerY * 0.4);
-        const formationWidth = Math.min(enemies.length, grid.columns) * grid.spacing - grid.size * ENEMY_GAP_RATIO;
-
-        enemies.forEach((enemy, i) => {
-            const size = enemy.isBoss ? bossSize : grid.size;
-            enemy.width = size;
-            enemy.height = size;
-            enemy.x = enemy.isBoss
-                ? (gameState.width - size) / 2
-                : (gameState.width - formationWidth) / 2 + (i % grid.columns) * grid.spacing;
-            enemy.y = ENEMY_TOP + (enemy.isBoss ? 20 : Math.floor(i / grid.columns) * grid.spacing);
-            enemy.element.style.width = size + 'px';
-            enemy.element.style.height = size + 'px';
-            restartAnimation(enemy.element, 'arriving');
-            placeEntity(enemy);
-        });
-
-        const distance = gameState.playerY - getFormationEdges().bottom;
-        gameState.descentRate = Math.max(distance, 0) / (gameState.level.landingTime * (1 - getWaveSpeedUp() * 0.7));
-        gameState.pendingDrop = 0;
-    }
-
-    function getFormationEdges() {
-        return gameState.enemies.reduce((edges, enemy) => ({
-            left: Math.min(edges.left, enemy.x),
-            right: Math.max(edges.right, enemy.x + enemy.width),
-            bottom: Math.max(edges.bottom, enemy.y + enemy.height)
-        }), { left: Infinity, right: -Infinity, bottom: -Infinity });
-    }
-
-    function getWaveSpeedUp() {
-        return Math.min((gameState.wave - 1) * WAVE_SPEED_UP, MAX_WAVE_SPEED_UP);
-    }
-
-    function moveEnemies(step) {
-        if (gameState.enemies.length === 0) return;
-
-        const baseSpeed = Math.max(ENEMY_MIN_SPEED, Math.min(gameState.width * 0.1, ENEMY_MAX_SPEED));
-        const speed = baseSpeed * (1 + getWaveSpeedUp());
-        const drop = Math.min(gameState.pendingDrop, ENEMY_DROP_SPEED * step);
-        gameState.pendingDrop -= drop;
-
-        gameState.enemies.forEach(enemy => {
-            enemy.x += speed * gameState.enemyDirection * step;
-            enemy.y += drop;
-            placeEntity(enemy);
+    function updateMissions(stat, amount) {
+        const finished = save.getOpenMissions()
+            .filter(mission => mission.stat === stat)
+            .filter(mission => save.advanceMission(mission, amount, state.stats[stat]));
+        finished.forEach((mission) => {
+            sounds.mission();
+            showToast(`${drawIcon('target')}<span>${mission.text}</span>${drawPrice(`+${mission.reward}`)}`);
         });
 
-        const edges = getFormationEdges();
-        const hitLeft = edges.left <= 0 && gameState.enemyDirection < 0;
-        const hitRight = edges.right >= gameState.width && gameState.enemyDirection > 0;
-
-        if (hitLeft || hitRight) {
-            // Drop in proportion to the crossing, so narrow phones are no harder than wide screens
-            const crossingTime = Math.max(gameState.width - (edges.right - edges.left), 0) / speed;
-            gameState.enemyDirection *= -1;
-            gameState.pendingDrop += gameState.descentRate * crossingTime;
+        // A mission that has just opened may already be done in this run
+        if (finished.length > 0) {
+            save.store();
+            save.getOpenMissions().filter(mission => mission.best && state.stats[mission.stat]).forEach(mission => updateMissions(mission.stat, 0));
         }
-
-        if (edges.bottom >= gameState.playerY) handleEnemyBreach();
-    }
-
-    function handleEnemyBreach() {
-        // Whoever is left goes back to the top, including a boss with its remaining health
-        loseHeart('Too close!');
-        if (gameState.screen === 'playing') arrangeEnemies();
-    }
-
-    function blinkEnemies() {
-        if (gameState.enemies.length === 0 || gameState.clock < gameState.nextBlinkAt) return;
-
-        gameState.nextBlinkAt = gameState.clock + BLINK_INTERVAL;
-        const enemy = pickRandom(gameState.enemies);
-        restartAnimation(enemy.element, 'blinking');
-    }
-
-    function floatEnemyHome(enemy) {
-        const centerX = enemy.x + enemy.width / 2;
-        const centerY = enemy.y + enemy.height / 2;
-
-        gameState.enemies.splice(gameState.enemies.indexOf(enemy), 1);
-        gameState.score += enemy.scoreValue;
-        gameState.helped += 1;
-        enemy.element.classList.add('going-home');
-        setTimeout(() => enemy.element.remove(), 2400);
-
-        spawnConfetti(centerX, centerY, enemy.width);
-        sounds.pop(enemy.pal.voice);
-        vibrate(15);
-        if (!gameState.rainbow) chargeRainbow();
-        updateCombo(centerX, enemy.y);
-        meetPal(enemy.pal);
-
-        if (enemy.isBoss) {
-            showToast('Give Roman a raise!');
-            sounds.finish();
-            bossHealthBar.hidden = true;
-            for (let i = 0; i < BOSS_STARS; i++) {
-                spawnPickUp('star', centerX + (i - (BOSS_STARS - 1) / 2) * 34, centerY + (i % 2) * 40);
-            }
-        } else {
-            maybeDropPickUp(centerX, centerY);
-        }
-
-        if (gameState.enemies.length === 0) {
-            gameState.nextWaveAt = gameState.clock + (enemy.isBoss ? WAVE_BREAK * 2 : WAVE_BREAK);
-        }
-    }
-
-    function updateCombo(x, y) {
-        const isQuick = gameState.clock - gameState.lastPopAt < COMBO_WINDOW;
-        gameState.combo = isQuick ? gameState.combo + 1 : 1;
-        gameState.lastPopAt = gameState.clock;
-
-        const cheer = COMBO_CHEERS[gameState.combo];
-        if (cheer) showFloatingText('cheer', cheer, x, y);
-    }
-
-    function meetPal(pal) {
-        if (gameState.metPals.includes(pal.id)) return;
-
-        gameState.metPals.push(pal.id);
-        gameState.newPals.push(pal);
-        safeSetItem(PALS_KEY, JSON.stringify(gameState.metPals));
-        if (!pal.isBoss) showToast(`New friend: ${pal.name}!`);
-    }
-
-    // ====================================
-    // Waves & Bosses
-    // ====================================
-
-    function maybeStartNextWave() {
-        if (gameState.nextWaveAt === null || gameState.clock < gameState.nextWaveAt) return;
-
-        gameState.nextWaveAt = null;
-        gameState.wave += 1;
-        startWave();
-    }
-
-    function startWave() {
-        const { wave, level } = gameState;
-        gameState.enemyDirection = 1;
-        gameState.nextGooAt = gameState.clock + (wave === 1 ? FIRST_WAVE_GOO_DELAY : GOO_DELAY);
-
-        if (wave % BOSS_WAVE_INTERVAL === 0) {
-            createEnemy(boss, level.bossHits);
-            bossHealthFill.style.width = '100%';
-            bossHealthBar.hidden = false;
-            showToast(`Here comes ${boss.name}!`);
-        } else {
-            createEnemyRows(level.hits);
-            showToast(`Wave ${wave}`);
-        }
-
-        arrangeEnemies();
-        sounds.wave();
-        updateHud();
-    }
-
-    function createEnemyRows(health) {
-        // Each wave brings a new kind of alien on the top row, with earlier ones below
-        const palWave = gameState.wave - 1 - Math.floor(gameState.wave / BOSS_WAVE_INTERVAL);
-        const rows = Math.min(gameState.wave, MAX_ROWS);
-        const { columns, roomyRows } = getFormationGrid(rows * ENEMY_COLUMNS);
-        const count = Math.min(rows, roomyRows) * columns;
-
-        for (let i = 0; i < count; i++) {
-            const age = Math.floor(i * rows / count);
-            const palIndex = Math.max(palWave - age, 0) % wavePals.length;
-            createEnemy(wavePals[palIndex], health);
-        }
-    }
-
-    // ====================================
-    // Goo
-    // ====================================
-
-    function maybeThrowGoo() {
-        const { level, enemies, clock } = gameState;
-        if (level.gooInterval === 0 || enemies.length === 0 || clock < gameState.nextGooAt) return;
-
-        gameState.nextGooAt = clock + level.gooInterval * (1 - getWaveSpeedUp());
-        const thrower = pickRandom(enemies);
-        const goo = createEntity('goo', thrower.x + (thrower.width - GOO_SIZE) / 2, thrower.y + thrower.height);
-        gameState.goo.push(goo);
-        restartAnimation(thrower.element, 'bumped');
-    }
-
-    function updateGoo(step) {
-        const playerBounds = getPlayerBounds(-gameState.playerSize * 0.15);
-
-        for (const goo of [...gameState.goo]) {
-            goo.y += gameState.level.gooSpeed * step;
-
-            if (goo.y > gameState.height) {
-                removeFrom(gameState.goo, goo);
-                continue;
-            }
-
-            placeEntity(goo);
-
-            const bounds = { x: goo.x, y: goo.y, width: GOO_SIZE, height: GOO_SIZE };
-            if (gameState.clock >= gameState.safeUntil && isOverlapping(bounds, playerBounds)) {
-                removeFrom(gameState.goo, goo);
-                hitPlayer();
-                if (gameState.screen !== 'playing') return;
-            }
-        }
-    }
-
-    function hitPlayer() {
-        if (gameState.shieldHits > 0) {
-            gameState.shieldHits -= 1;
-            gameState.safeUntil = gameState.clock + SAFE_TIME_AFTER_HIT / 2;
-            sounds.bump();
-            vibrate(20);
-            updateHud();
-            return;
-        }
-
-        loseHeart('Splat!');
-    }
-
-    // ====================================
-    // Stars & Power-Ups
-    // ====================================
-
-    function maybeDropPickUp(x, y) {
-        const needsHeart = gameState.lives < gameState.level.hearts;
-
-        if (Math.random() < POWERUP_DROP_CHANCE) {
-            // Help arrives when it is needed: the last heart always brings another
-            const dropHeart = needsHeart && (gameState.lives === 1 || Math.random() < 0.35);
-            spawnPickUp(dropHeart ? 'heart' : pickRandom(POWERUP_TYPES), x, y);
-        } else if (Math.random() < STAR_DROP_CHANCE) {
-            spawnPickUp('star', x, y);
-        }
-    }
-
-    function spawnPickUp(type, x, y) {
-        const clampedX = Math.max(0, Math.min(x - PICKUP_SIZE / 2, gameState.width - PICKUP_SIZE));
-        const pickUp = createEntity(`pick-up pick-up-${type}`, clampedX, y - PICKUP_SIZE / 2);
-        pickUp.element.innerHTML = `<div class="pick-up-body">${icons[type]}</div>`;
-        pickUp.type = type;
-        gameState.pickUps.push(pickUp);
-    }
-
-    function updatePickUps(step) {
-        const playerBounds = getPlayerBounds(PICKUP_REACH);
-
-        [...gameState.pickUps].forEach((pickUp) => {
-            pickUp.y += PICKUP_FALL_SPEED * step;
-
-            if (pickUp.y > gameState.height) {
-                removeFrom(gameState.pickUps, pickUp);
-                return;
-            }
-
-            placeEntity(pickUp);
-
-            const bounds = { x: pickUp.x, y: pickUp.y, width: PICKUP_SIZE, height: PICKUP_SIZE };
-            if (isOverlapping(bounds, playerBounds)) {
-                removeFrom(gameState.pickUps, pickUp);
-                collectPickUp(pickUp.type);
-            }
-        });
-    }
-
-    function collectPickUp(type) {
-        vibrate(15);
-
-        if (type === 'star') {
-            gameState.score += SCORE_PER_STAR;
-            sounds.star();
-            chargeRainbow();
-            showShipMessage(`+${SCORE_PER_STAR}`);
-        } else {
-            if (type === 'heart') {
-                gameState.lives = Math.min(gameState.lives + 1, gameState.level.hearts);
-            } else if (type === 'shield') {
-                gameState.shieldHits = Math.min(gameState.shieldHits + 1, MAX_SHIELD_HITS);
-            } else {
-                gameState.activePowerUp = { type, expiresAt: gameState.clock + POWERUP_DURATION };
-            }
-            sounds.powerUp();
-            showShipMessage(POWERUP_NAMES[type]);
-        }
-
-        updateHud();
-    }
-
-    function updateActivePowerUp() {
-        if (gameState.activePowerUp && gameState.clock >= gameState.activePowerUp.expiresAt) {
-            gameState.activePowerUp = null;
-        }
-    }
-
-    // ====================================
-    // Rainbow
-    // ====================================
-
-    function chargeRainbow() {
-        if (gameState.rainbowCharge >= RAINBOW_FULL) return;
-
-        gameState.rainbowCharge += 1;
-        updateRainbowButton();
-
-        if (gameState.rainbowCharge === RAINBOW_FULL) {
-            sounds.powerUp();
-            showHint(isTouchDevice ? 'Rainbow ready! Tap it!' : 'Rainbow ready! Press ↑');
-        }
-    }
-
-    function updateRainbowButton() {
-        const isReady = gameState.rainbowCharge >= RAINBOW_FULL;
-        rainbowButton.style.setProperty('--charge', gameState.rainbowCharge / RAINBOW_FULL);
-        rainbowButton.classList.toggle('ready', isReady);
-        rainbowButton.setAttribute('aria-disabled', String(!isReady));
-    }
-
-    function useRainbow() {
-        if (gameState.screen !== 'playing' || gameState.isPaused) return;
-
-        if (gameState.rainbowCharge < RAINBOW_FULL) {
-            restartAnimation(rainbowButton, 'wiggling');
-            sounds.notYet();
-            return;
-        }
-
-        const x = gameState.playerX + gameState.playerSize / 2;
-        const y = gameState.playerY;
-        const { element } = createEntity('rainbow', x, y);
-
-        // Only aliens on screen now are caught, so the next wave is never swept away unseen
-        gameState.rainbow = { element, x, y, radius: 0, targets: [...gameState.enemies] };
-        gameState.rainbowCharge = 0;
-        hint.hidden = true;
-        updateRainbowButton();
-        sounds.rainbow();
-        vibrate(30);
-    }
-
-    function updateRainbow(step) {
-        const rainbow = gameState.rainbow;
-        if (!rainbow) return;
-
-        rainbow.radius += RAINBOW_SPEED * step;
-        rainbow.element.style.setProperty('--radius', rainbow.radius + 'px');
-
-        const isReached = (x, y) => Math.hypot(x - rainbow.x, y - rainbow.y) <= rainbow.radius;
-
-        gameState.goo
-            .filter(goo => isReached(goo.x, goo.y))
-            .forEach(goo => removeFrom(gameState.goo, goo));
-
-        const reached = rainbow.targets.filter(enemy => isReached(enemy.x + enemy.width / 2, enemy.y + enemy.height / 2));
-        rainbow.targets = rainbow.targets.filter(enemy => !reached.includes(enemy));
-        reached
-            .filter(enemy => gameState.enemies.includes(enemy))
-            .forEach(enemy => hitEnemy(enemy, enemy.isBoss ? RAINBOW_BOSS_HITS : enemy.health));
-
-        if (rainbow.radius > Math.hypot(gameState.width, gameState.height)) {
-            rainbow.element.remove();
-            gameState.rainbow = null;
-        }
-    }
-
-    // ====================================
-    // Messages & Effects
-    // ====================================
-
-    function pickRandom(list) {
-        return list[Math.floor(Math.random() * list.length)];
-    }
-
-    function spawnConfetti(x, y, size) {
-        const pieceCount = 10;
-        const spread = Math.max(size, 40);
-
-        for (let i = 0; i < pieceCount; i++) {
-            const { element } = createEntity('confetti', x, y);
-            const angle = (Math.PI * 2 * i) / pieceCount;
-            element.innerHTML = '<i></i>';
-            element.style.setProperty('--dx', Math.cos(angle) * spread + 'px');
-            element.style.setProperty('--dy', Math.sin(angle) * spread + 'px');
-            element.style.setProperty('--hue', i * 36);
-            setTimeout(() => element.remove(), 650);
-        }
-    }
-
-    function showShipMessage(message) {
-        showFloatingText('ship-message', message, gameState.playerX + gameState.playerSize / 2, gameState.playerY - 10);
-    }
-
-    function showFloatingText(kind, message, x, y) {
-        // One of each kind at a time, so quick messages stay readable
-        game.querySelectorAll(`.${kind}`).forEach(text => text.remove());
-
-        // Keep the words fully on screen near the edges
-        const margin = Math.min(90, gameState.width / 2);
-        const { element } = createEntity(`floating-text ${kind}`, Math.max(margin, Math.min(x, gameState.width - margin)), y);
-        const words = document.createElement('span');
-        words.textContent = message;
-        element.appendChild(words);
-        setTimeout(() => element.remove(), 1100);
-    }
-
-    function showToast(message, duration = 1700) {
-        // One message at a time, so they never pile up on each other
-        game.querySelectorAll('.toast').forEach(toast => toast.remove());
-
-        const toast = document.createElement('div');
-        toast.className = 'entity toast';
-        toast.textContent = message;
-        game.appendChild(toast);
-        setTimeout(() => toast.remove(), duration);
-    }
-
-    function showHint(message, duration = 7000) {
-        hint.textContent = message;
-        hint.hidden = false;
-        restartAnimation(hint, 'appearing');
-        setTimeout(() => {
-            if (hint.textContent === message) hint.hidden = true;
-        }, duration);
-    }
-
-    // ====================================
-    // Pause & Mute
-    // ====================================
-
-    function togglePause() {
-        setPaused(!gameState.isPaused);
-    }
-
-    function setPaused(paused) {
-        if (gameState.screen !== 'playing') return;
-
-        dropFocus();
-        gameState.isPaused = paused;
-        pauseScreen.hidden = !paused;
-        releaseControls();
-    }
-
-    function setMuted(muted) {
-        gameState.isMuted = muted;
-        sounds.setMuted(muted);
-        muteButton.innerHTML = muted ? icons.soundOff : icons.soundOn;
-        muteButton.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
-        safeSetItem(MUTE_KEY, muted ? '1' : '0');
     }
 
     // ====================================
     // HUD
     // ====================================
 
+    function showWhenChanged(key, value, render) {
+        if (shown[key] === value) return;
+        shown[key] = value;
+        render(value);
+    }
+
+    function setMeter(key, element, share) {
+        showWhenChanged(key, Math.max(share, 0).toFixed(2), (value) => {
+            element.style.transform = `scaleX(${value})`;
+        });
+    }
+
     function updateHud() {
-        const { lives, level, shieldHits, score, wave, highScore } = gameState;
+        const { run } = battle;
+        showWhenChanged('score', run.score, (score) => {
+            scoreDisplay.textContent = formatNumber(score);
+        });
+        showWhenChanged('hearts', `${run.hearts}/${run.maxHearts}/${run.shields}`, () => renderHearts(run));
+        showWhenChanged('crystals', run.crystals, (count) => {
+            hudCrystalCount.textContent = count;
+        });
+        showWhenChanged('multiplier', run.multiplier, (multiplier) => {
+            comboLabel.textContent = `\u00d7${multiplier}`;
+            combo.classList.toggle('is-active', multiplier > 1);
+        });
+        setMeter('comboTime', comboFill, run.multiplier > 1 ? battle.getComboShare() : 0);
 
-        const hearts = Array.from({ length: level.hearts }, (_, i) => (
-            `<span class="hud-icon${i < lives ? '' : ' empty'}">${icons.heart}</span>`
-        ));
-        const shields = Array.from({ length: shieldHits }, () => `<span class="hud-icon">${icons.shield}</span>`);
-        livesDisplay.innerHTML = [...hearts, ...shields].join('');
-        livesDisplay.setAttribute('aria-label', `${Math.max(lives, 0)} of ${level.hearts} hearts, ${shieldHits} shields`);
+        const boss = battle.getBoss();
+        if (boss) setMeter('bossHealth', bossFill, boss.health / boss.maxHealth);
+        updateActionButtons();
+    }
 
-        scoreDisplay.textContent = `Score ${score}`;
-        waveDisplay.textContent = `Wave ${wave}`;
-        highScoreDisplay.textContent = `Best ${Math.max(highScore, score)}`;
-        player.classList.toggle('shielded', shieldHits > 0);
+    function renderHearts({ hearts: count, maxHearts, shields }) {
+        const full = drawIcon('heart').repeat(count);
+        const lost = `<span class="is-lost">${drawIcon('heart').repeat(maxHearts - count)}</span>`;
+        hearts.innerHTML = full + lost + drawIcon('shieldPip').repeat(shields);
+        hearts.setAttribute('aria-label', `${count} of ${maxHearts} hearts`);
+        hearts.classList.toggle('is-low', count === 1);
+    }
+
+    function updateActionButtons() {
+        const { run } = battle;
+        const dashShare = battle.getDashShare();
+        const beamShare = run.beamTime > 0 ? 0 : run.charge;
+        [[dashButton, dashShare, 'dash'], [beamButton, beamShare, 'beam']].forEach(([button, share, key]) => {
+            showWhenChanged(key, share.toFixed(2), (value) => {
+                button.style.setProperty('--share', value);
+                button.classList.toggle('is-ready', share >= 1);
+            });
+        });
+    }
+
+    function updateHint() {
+        const { learned } = state;
+        const isSteering = learned.steer > TRAVEL_TO_LEARN;
+        const steps = [
+            { isDue: !isSteering, text: hasMouse ? 'Mouse or \u2190 \u2192 to steer' : 'Drag anywhere to steer' },
+            { isDue: !learned.dash, text: hasMouse ? 'Space or click: dash through shots' : 'Tap: dash through shots' },
+            { isDue: !learned.beam && battle.run.charge >= 1, text: hasMouse ? '\u2191 fires the Mega Beam!' : 'Beam is full. Press it!' }
+        ];
+        const isLearning = state.screen === 'playing' && !save.data.knowsControls;
+        const step = isLearning ? steps.find(({ isDue }) => isDue) : null;
+        showWhenChanged('hint', step ? step.text : '', (text) => {
+            hint.textContent = text;
+            hint.hidden = !text;
+        });
+
+        if (!save.data.knowsControls && isSteering && learned.dash && learned.beam) {
+            save.data.knowsControls = true;
+            save.store();
+        }
     }
 
     // ====================================
-    // Persistence
+    // Upgrades
     // ====================================
 
-    function safeGetItem(key) {
-        try {
-            return localStorage.getItem(key);
-        } catch (e) {
-            return null;
+    function openUpgrades() {
+        state.cards = battle.offerUpgrades();
+        state.cardIndex = -1;
+        if (state.cards.length === 0) {
+            battle.startNextWave();
+            return;
         }
+
+        upgradeCards.innerHTML = '';
+        state.cards.forEach((card, index) => {
+            const button = document.createElement('button');
+            button.className = `card is-${card.kind}`;
+            button.innerHTML = drawCard(card, index);
+            button.addEventListener('click', () => chooseCard(index));
+            upgradeCards.appendChild(button);
+        });
+        showScreen('upgrade');
     }
 
-    function safeSetItem(key, value) {
-        try {
-            localStorage.setItem(key, value);
-        } catch (e) {
-            console.log('Unable to save to localStorage:', e);
+    function drawCard(card, index) {
+        const level = battle.run.upgrades[card.id] || 0;
+        const pips = Array.from({ length: card.max || 0 }, (_, i) => `<i class="pip${i <= level ? ' is-lit' : ''}"></i>`);
+        return `
+            <span class="card-icon">${drawUpgrade(card.id)}</span>
+            <span class="card-name">${card.name}</span>
+            <span class="card-note">${card.note}</span>
+            <span class="pips">${pips.join('')}</span>
+            <span class="card-key">${index + 1}</span>`;
+    }
+
+    function highlightCard(index) {
+        state.cardIndex = index;
+        [...upgradeCards.children].forEach((card, i) => card.classList.toggle('is-highlighted', i === index));
+        sounds.tick();
+    }
+
+    function chooseCard(index) {
+        // Presses left over from the fight should not pick a card
+        if (state.screen !== 'upgrade' || !hasSettled(CARD_SETTLE_TIME)) return;
+
+        battle.addUpgrade(state.cards[index].id);
+        sounds.powerUp();
+        lastFrameAt = performance.now();
+        showScreen('playing');
+        battle.startNextWave();
+    }
+
+    // ====================================
+    // End of a Run
+    // ====================================
+
+    function finishRun() {
+        const { run } = battle;
+        const { daily } = state;
+        const previousBest = save.getHighScore();
+        trackBest('score', run.score);
+        if (daily) trackStat('dailyRuns');
+
+        const isDailyBest = Boolean(daily) && save.addDailyScore(daily.date, run.score, run.wave);
+        state.scoreEntry = daily ? null : save.addScore(run.score, run.wave);
+        state.letterIndex = 0;
+        save.store();
+
+        const isNewBest = daily ? isDailyBest : run.score > previousBest && run.score > 0;
+        renderEndScreen(isNewBest);
+        showScreen('end');
+        sounds.playMusic('menu');
+        if (isNewBest) sounds.newBest();
+        else sounds.gameOver();
+    }
+
+    function renderEndScreen(isNewBest) {
+        const { run } = battle;
+        endTitle.textContent = isNewBest ? (state.daily ? 'Daily best!' : 'High score!') : 'Game over';
+        endTitle.classList.toggle('is-win', isNewBest);
+        endCause.innerHTML = describeEnd(run.defeatedBy);
+        endScore.textContent = formatNumber(run.score);
+        endScore.classList.toggle('is-long', run.score >= LONG_SCORE);
+        endStats.innerHTML = [
+            ['Wave', run.wave],
+            ['Combo', `\u00d7${run.bestMultiplier}`],
+            ['Crystals', `+${run.crystals}`]
+        ].map(([label, value]) => `<div><span class="label">${label}</span><b>${value}</b></div>`).join('');
+        renderInitialsEntry();
+        renderEndProgress();
+    }
+
+    function describeEnd(cause) {
+        if (!cause) return '<p>Run ended early.</p>';
+        if (cause === 'landing') return '<p>The aliens landed. Awkward.</p>';
+
+        const { name, note } = aliens[cause] || bosses.find(boss => boss.id === cause);
+        return `${drawAlien(cause)}<p>Knocked out by <b>${name}</b><br>${note || ''}</p>`;
+    }
+
+    function renderEndProgress() {
+        // Show what is nearly within reach
+        const items = [...ships, ...lasers.map(laser => ({ ...laser, name: `${laser.name} laser` }))];
+        const isOwned = ({ id }) => save.data.ownedShips.includes(id) || save.data.ownedLasers.includes(id);
+        const next = items.filter(item => !isOwned(item)).sort((a, b) => a.price - b.price)[0];
+        const rows = save.getOpenMissions().slice(0, 2).map(drawMission);
+        if (next) {
+            rows.push(`<div class="mission">
+                <span class="mission-text">Next unlock: ${next.name}</span>
+                ${drawPrice(next.price)}
+                ${drawMeter(save.data.crystals / next.price, 'is-crystal')}
+                <span class="mission-count">${save.data.crystals >= next.price ? 'Ready!' : `${save.data.crystals}/${next.price}`}</span>
+            </div>`);
         }
+        endProgress.innerHTML = rows.join('');
     }
 
-    function loadList(key) {
-        try {
-            const stored = JSON.parse(safeGetItem(key));
-            return Array.isArray(stored) ? stored : [];
-        } catch (e) {
-            return [];
-        }
+    function renderInitialsEntry() {
+        const { scoreEntry } = state;
+        initialsEntry.hidden = !scoreEntry;
+        if (!scoreEntry) return;
+
+        initialsPlace.textContent = `You are number ${save.data.scores.indexOf(scoreEntry) + 1}. Sign it!`;
+        initials.innerHTML = '';
+        [...scoreEntry.name].forEach((letter, index) => {
+            const wheel = document.createElement('div');
+            wheel.className = 'letter-wheel';
+            wheel.innerHTML = `
+                <button aria-label="Next letter">&#9650;</button>
+                <span>${letter}</span>
+                <button aria-label="Previous letter">&#9660;</button>
+            `;
+            const [up, down] = wheel.querySelectorAll('button');
+            up.addEventListener('click', () => turnLetter(index, 1));
+            down.addEventListener('click', () => turnLetter(index, -1));
+            initials.appendChild(wheel);
+        });
+        highlightInitial(0);
     }
 
-    function loadHighScore() {
-        const stored = Number(safeGetItem(HIGH_SCORE_KEY));
-        return Number.isFinite(stored) ? stored : 0;
+    function highlightInitial(index) {
+        state.letterIndex = index;
+        [...initials.children].forEach((wheel, i) => wheel.classList.toggle('is-current', i === index));
     }
 
-    function saveHighScore(score) {
-        safeSetItem(HIGH_SCORE_KEY, String(score));
+    function turnLetter(index, step) {
+        const code = state.scoreEntry.name.charCodeAt(index) - 65;
+        setLetter(index, String.fromCharCode(65 + (code + step + 26) % 26));
+        highlightInitial(index);
     }
 
-    function loadMetPals() {
-        // The first alien is a friend from the start, so there is someone to say hello to
-        const stored = loadList(PALS_KEY).filter(id => pals.some(pal => pal.id === id));
-        return [...new Set([pals[0].id, ...stored])];
+    function typeInitial(letter) {
+        setLetter(state.letterIndex, letter);
+        highlightInitial(Math.min(state.letterIndex + 1, 2));
+        sounds.tick();
     }
 
-    function recordScore(score) {
-        const topScores = [...loadList(TOP_SCORES_KEY).filter(Number.isFinite), score]
-            .sort((a, b) => b - a)
-            .slice(0, MAX_TOP_SCORES);
-        safeSetItem(TOP_SCORES_KEY, JSON.stringify(topScores));
-        return topScores;
+    function setLetter(index, letter) {
+        const letters = [...state.scoreEntry.name];
+        letters[index] = letter;
+        state.scoreEntry.name = letters.join('');
+        save.data.initials = state.scoreEntry.name;
+        save.store();
+        initials.children[index].querySelector('span').textContent = letter;
     }
+
+    function shareResult() {
+        // Only the score is shared, never anything about the player
+        const { run } = battle;
+        const link = window.location.protocol.startsWith('http') ? ` ${window.location.origin}${window.location.pathname}` : '';
+        const mode = state.daily ? `today's daily run (${state.daily.twist.name})` : `Space Invaders on ${run.level.name}`;
+        const text = `I scored ${formatNumber(run.score)} and reached wave ${run.wave} in ${mode}. Beat that!${link}`;
+
+        const sharing = navigator.share
+            ? navigator.share({ text })
+            : navigator.clipboard.writeText(text).then(() => showToast('<span>Copied. Go paste it somewhere.</span>'));
+        sharing.catch((error) => {
+            // Closing the share menu is not a problem worth mentioning
+            if (error.name === 'AbortError') return;
+            console.log('Could not share the score:', error);
+            showToast('<span>Sharing did not work here.</span>');
+        });
+    }
+
+    // ====================================
+    // Offline Support
+    // ====================================
 
     function registerServiceWorker() {
         if (!('serviceWorker' in navigator)) return;
@@ -1324,48 +1181,5 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.log('Service worker registration failed:', error);
             });
         });
-    }
-
-    // ====================================
-    // End of the Game
-    // ====================================
-
-    function endGame() {
-        const isNewHighScore = gameState.score > gameState.highScore;
-        if (isNewHighScore) {
-            gameState.highScore = gameState.score;
-            saveHighScore(gameState.highScore);
-        }
-
-        const topScores = recordScore(gameState.score);
-        renderGameOverScreen(topScores, isNewHighScore);
-        releaseControls();
-        showScreen('finished');
-        sounds.finish();
-
-        // Excited fingers are still tapping, so ignore them for a moment
-        gameState.endedAt = performance.now();
-        restartAnimation(gameOverScreen, 'settling');
-        setTimeout(() => gameOverScreen.classList.remove('settling'), END_SCREEN_SETTLE_TIME);
-    }
-
-    function renderGameOverScreen(topScores, isNewHighScore) {
-        const { score, wave, helped, newPals } = gameState;
-        const starCount = STAR_WAVES.filter(starWave => wave >= starWave).length;
-
-        earnedStars.innerHTML = STAR_WAVES.map((_, i) => (
-            `<span class="earned-star${i < starCount ? '' : ' empty'}">${icons.star}</span>`
-        )).join('');
-        earnedStars.setAttribute('aria-label', `${starCount} of ${STAR_WAVES.length} stars`);
-
-        const helpedText = helped === 1 ? 'You helped 1 alien get home!' : `You helped ${helped} aliens get home!`;
-        finalScoreText.textContent = `${helpedText} Score ${score}, wave ${wave}.`;
-        newHighScoreBadge.hidden = !isNewHighScore;
-
-        newFriends.hidden = newPals.length === 0;
-        newFriends.innerHTML = `<p>New friends</p><div class="friend-row">${newPals.map(pal => `<span>${pal.art}</span>`).join('')}</div>`;
-
-        const items = topScores.map(topScore => `<li>${topScore}</li>`).join('');
-        topScoresContainer.innerHTML = `<p>Top scores</p><ol>${items}</ol>`;
     }
 });

@@ -3,9 +3,8 @@
     "short_name": "Invaders",
     "start_url": ".",
     "display": "fullscreen",
-    "orientation": "portrait",
-    "background_color": "#141a4f",
-    "theme_color": "#141a4f",
+    "background_color": "#07081a",
+    "theme_color": "#07081a",
     "icons": [
         {
             "src": "ship.png",
